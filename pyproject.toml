@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wsw-rate-estimation"
+version = "0.1.0"
+description = "WSW 2026 Experiment 10: angular rate from accelerometer/magnetometer angle only (constant-velocity Kalman filter) vs the gyro"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7", "PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "hypothesis>=6", "ruff", "mypy"]
+satsim = []  # satsim is optional and comes from the sibling checkout (PYTHONPATH=..\wsw-satsim\src)
+
+[project.scripts]
+rateest = "rateest.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "satsim: needs the satsim package (skips with 'satsim not installed')",
+    "twin: needs the running shared twin (skips with 'twin not running')",
+    "oracle: cross-check against NASA source code or an independent reference",
+    "slow: takes more than ~10 s (deselect with -m 'not slow')",
+]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["src/rateest/_core"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E741", "E501", "B905"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+files = ["src/rateest/filters", "src/rateest/e10"]

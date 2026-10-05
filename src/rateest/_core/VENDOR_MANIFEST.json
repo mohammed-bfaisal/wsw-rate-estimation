@@ -1,0 +1,90 @@
+{
+  "schema": "wsw-vendor-manifest-v1",
+  "name": "bodyned.core",
+  "core_version": "1.0.0",
+  "source_repo": "wsw-body-to-ned",
+  "source_path": "src/bodyned/core",
+  "source_commit": "81d09f41259f92623517ffb791a6e11dbb2c528d",
+  "source_dirty": false,
+  "core_tree_sha256": "2b3c8d583205ab4d424d67072e9f7b4baaa61fce19d4033c20537a6932492cc7",
+  "package_dir": "core",
+  "python_requires": ">=3.11",
+  "dependencies": {
+    "required": [
+      "numpy"
+    ],
+    "optional": [
+      "scipy",
+      "matplotlib",
+      "PyYAML",
+      "satsim"
+    ]
+  },
+  "consumers": [
+    "wsw-gyro-drift",
+    "wsw-sensor-fusion",
+    "wsw-rate-estimation"
+  ],
+  "files": {
+    "README.md": {
+      "sha256": "d10f887aaeac55e35a1aa30ecc9cda3e8b774ef89168fc9093c8a358f313e4c1",
+      "bytes": 3562
+    },
+    "check_vendor.py": {
+      "sha256": "c0414db6980e5ca14a042903867396303b6a958fcadc4914dcdd417731b4c82b",
+      "bytes": 2398
+    },
+    "core/__init__.py": {
+      "sha256": "24ceeef12382119ee884913dec4e2892066b4e2cdc42cbbfd8966ecb0d7dafd0",
+      "bytes": 877
+    },
+    "core/conventions.py": {
+      "sha256": "8fb40ef8cd026b70866b628690a75995cd8526c9368452bf0cfa2a6822f06b81",
+      "bytes": 10143
+    },
+    "core/data/__init__.py": {
+      "sha256": "a2490052c5ca63efc1e79d61687e6831cb6c7a876fe992c7e0887ec4bf0e56bd",
+      "bytes": 44
+    },
+    "core/data/loaders.py": {
+      "sha256": "bcda5cc0950ebbebeca2fba0eb47f81e09ebb6e94f826dbe0b339988b72ed73e",
+      "bytes": 11199
+    },
+    "core/data/satsim_loader.py": {
+      "sha256": "3d7eb8f745ac8030e3db7a43cb1d1a1acb3b0e2a8a3be3e1e8bb6ed991298102",
+      "bytes": 13029
+    },
+    "core/data/schema.py": {
+      "sha256": "4bd00dbb3164288710ed2b62dbd8572fcbd2785f4c432c2349e76a5ff2324dff",
+      "bytes": 6669
+    },
+    "core/frames.py": {
+      "sha256": "92211fe267a146bab2081bfbeee0512292d604f46c485f71d0268fcb565a5670",
+      "bytes": 4528
+    },
+    "core/metrics.py": {
+      "sha256": "9a9ebf0071a2a114147863d09337297f43d73a0a55728409f11a0f9d6a2070e4",
+      "bytes": 2234
+    },
+    "core/plotting.py": {
+      "sha256": "850c956175315d22b664c5db88b73acab129b53efcf83dd4e98ed2c5a48b7f33",
+      "bytes": 1538
+    },
+    "core/quat.py": {
+      "sha256": "f9ecdfb2045c768ecdba7526773ffedcb209633fc4a4d7e1388581e9c7d3c052",
+      "bytes": 13458
+    },
+    "core/sim/__init__.py": {
+      "sha256": "4e7deb7e7cd03acf532fd581532c30764b21a51b56b3da7ca0ebf9eec7f67cce",
+      "bytes": 50
+    },
+    "core/sim/trajectory.py": {
+      "sha256": "8fbe631d708569b23e80b627ce89f64fa2a5debd700c7f28b5b858366906032b",
+      "bytes": 11339
+    },
+    "test_vendor_drift.py": {
+      "sha256": "623dcc7c04fcbd9f05394349cce56ab8ec9bad5887f278296dc9cc2a37321844",
+      "bytes": 918
+    }
+  }
+}
