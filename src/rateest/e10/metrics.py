@@ -49,11 +49,14 @@ def _dt(t) -> float:
 
 
 def _xcorr_lag(e: np.ndarray, r: np.ndarray, max_lag: int) -> float:
+    from scipy.signal import correlate
+
     e = e - e.mean()
     r = r - r.mean()
     n = len(e)
     lags = np.arange(-max_lag, max_lag + 1)
-    c = np.array([np.dot(e[max(0, L):n + min(0, L)], r[max(0, -L):n - max(0, L)]) for L in lags])
+    full = correlate(e, r, mode="full", method="fft")      # index n - 1 is lag 0; c[L] = sum e[i + L] r[i]
+    c = full[n - 1 - max_lag:n + max_lag]
     i = int(np.argmax(c))
     frac = 0.0
     if 0 < i < len(c) - 1:

@@ -66,9 +66,10 @@ def to_body_dps(angles, euler_rates) -> np.ndarray:
     return np.degrees(euler_rates_to_body(z[:, 0], z[:, 1], euler_rates))
 
 
-def score_estimator(t, est_body_dps, ref_body_dps, labels) -> dict[str, Any]:
+def score_estimator(t, est_body_dps, ref_body_dps, labels, noise_mask=None) -> dict[str, Any]:
     """Scores (deg/s, s) of one estimator: per segment RMSE of the rate-vector error and bias on the dominant axis,
-    hover noise (RMS over axes of the per-axis std), lag (xcorr and phase) on the axis with the most motion."""
+    hover noise (RMS over axes of the per-axis std of the ESTIMATE on ``noise_mask``, default every hover sample),
+    lag (xcorr and phase) on the axis with the most motion."""
     e = np.asarray(est_body_dps, float)
     r = np.asarray(ref_body_dps, float)
     lab = np.asarray(labels, dtype=object)
@@ -81,7 +82,7 @@ def score_estimator(t, est_body_dps, ref_body_dps, labels) -> dict[str, Any]:
         segs[s] = {"n": int(m.sum()),
                    "rmse": float(np.sqrt(np.mean(err[m] ** 2))) if m.any() else float("nan"),
                    "bias": M.bias(e[:, dom], r[:, dom], lab == s)}
-    hov = lab == "hover"
+    hov = (lab == "hover") if noise_mask is None else np.asarray(noise_mask, bool)
     noise = float(np.sqrt(np.nanmean([M.noise_std(e[:, j], hov) ** 2 for j in range(3)]))) if hov.sum() > 3 \
         else float("nan")
     ok = usable & np.isfinite(err)
@@ -91,16 +92,17 @@ def score_estimator(t, est_body_dps, ref_body_dps, labels) -> dict[str, Any]:
             "lag_phase": M.lag_phase(t, e[:, dom], r[:, dom]), "dominant_axis": "xyz"[dom]}
 
 
-def evaluate(t, angles, ref_body_dps, labels, q_values, r, sg_window: int = 11) -> list[dict[str, Any]]:
+def evaluate(t, angles, ref_body_dps, labels, q_values, r, sg_window: int = 11,
+             noise_mask=None) -> list[dict[str, Any]]:
     """One row per (estimator, q). Estimators that do not depend on q are scored once (q = None)."""
     rows: list[dict[str, Any]] = []
     fixed = ("backward_diff", "centred_diff", "sg_causal", "sg_centred", "sg_libsprite")
     est = estimator_suite(t, angles, float(q_values[0]), r, sg_window, names=fixed)
     for name, w in est.items():
         rows.append({"estimator": name, "q": None, "causal": ESTIMATORS[name][0],
-                     **score_estimator(t, to_body_dps(angles, w), ref_body_dps, labels)})
+                     **score_estimator(t, to_body_dps(angles, w), ref_body_dps, labels, noise_mask)})
     for q in q_values:
         w = estimator_suite(t, angles, float(q), r, sg_window, names=("kf",))["kf"]
         rows.append({"estimator": "kf", "q": float(q), "causal": True,
-                     **score_estimator(t, to_body_dps(angles, w), ref_body_dps, labels)})
+                     **score_estimator(t, to_body_dps(angles, w), ref_body_dps, labels, noise_mask)})
     return rows
