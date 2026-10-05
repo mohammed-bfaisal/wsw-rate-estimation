@@ -45,6 +45,16 @@ NASA-INSPIRATION:
   what we changed and why: dt from timestamps, CWNA process noise instead of 0.1 I, R measured, and the initial
                   state passed explicitly (OnAIR's initial value is discarded; tools/nasa_oracles finding).
   verified by:    tests/oracle/test_oracle_onair_structure.py
+NASA-INSPIRATION:
+  source:   nasa-itc/42@edc7457615c81e6b969a5c61c03aaf67df7e763d  Kit/Source/fswkit.c::UDUFactor, UDMeasUpdate, UDTimeUpdate
+  licence:  NOSA-1.3 (License/NASA Open Source Software Agreement.pdf)
+  role:     ORACLE
+  what we took:   nothing copied; the Bierman U-D factorised filter is ported from reading into
+                  tests/oracle/test_oracle_42_ud.py and must reproduce our diagonal-Q sequences.
+  what we changed and why: we keep the plain covariance form (Joseph update) because a 2-state filter in float64
+                  has no conditioning problem; 42's UDTimeUpdate needs two lines restored to work
+                  (docs/ORACLE_FINDINGS.md, E10-42-UDTIME).
+  verified by:    tests/oracle/test_oracle_42_ud.py
 """
 
 from __future__ import annotations

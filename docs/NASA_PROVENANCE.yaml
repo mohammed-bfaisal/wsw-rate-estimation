@@ -1,0 +1,101 @@
+# NASA provenance for wsw-rate-estimation (Experiment 10). Schema: PLAN_00 "docs/NASA_PROVENANCE.yaml schema".
+# Validated by tests/unit/test_provenance.py (fields, roles, statuses, our_files exist, verification tests exist).
+
+- id: P-rateest-01
+  experiment: E10
+  nasa_source: {repo: nasa/PrognosticsAlgorithmLibrary, commit: "1a7b7171d1b38c87f17a47aa539fd179ca1bb1cf", path: MATLAB/+Observers/KalmanFilter.m, symbol: KalmanFilter.estimate}
+  licence: NOSA-1.3
+  role: ORACLE
+  our_files: [src/rateest/filters/kf_rate.py, tests/oracle/test_oracle_kalman.py]
+  summary: "Linear Kalman filter predict/update arithmetic, ported from reading (MATLAB as a spec) into an oracle test with A = [[1, dt], [0, 1]], H = [1, 0]."
+  adaptation: "Textbook innovation from the prediction (PAL uses the previous posterior, exact only for A = I); A and Q rebuilt from every timestamp."
+  verification: [tests/oracle/test_oracle_kalman.py::test_pal_with_textbook_innovation_equals_our_filter, tests/oracle/test_oracle_kalman.py::test_pal_literal_innovation_differs_and_is_worse]
+  status: used
+  notes: "DISCREPANCY E9E10-PAL-KF in docs/ORACLE_FINDINGS.md."
+
+- id: P-rateest-02
+  experiment: E10
+  nasa_source: {repo: nasa-itc/generic_adcs, commit: "09a604fc10c8c79981ffeb2ee1792c7719674a10", path: fsw/shared/generic_adcs_adac.c, symbol: "AD_rateEst, calc_wmag, calc_wsol"}
+  licence: none/all-rights-reserved
+  role: CITED-ONLY
+  our_files: [src/rateest/filters/vector_rate.py, tests/oracle/test_oracle_generic_adcs_rate.py]
+  summary: "Idea of a rate from the cross product of consecutive sensor unit vectors divided by dt, and of combining two sensors; implemented from first principles (du/dt = u x w)."
+  adaptation: "Weighted least squares over both vectors instead of the sun-plus-projected-magnetometer rule; no code copied (no licence)."
+  verification: [tests/oracle/test_oracle_generic_adcs_rate.py::test_single_vector_gives_the_perpendicular_component, tests/oracle/test_oracle_generic_adcs_rate.py::test_two_vectors_give_the_full_rate]
+  status: used
+  notes: "Read and cite only; the test checks the cited lines exist and compares with analytic truth, never with their code."
+
+- id: P-rateest-03
+  experiment: E10
+  nasa_source: {repo: nasa/libSPRITE, commit: "b49683d5727157945207a2cbf2b4a3ddee3fdfd3", path: util/Smooth.cpp, symbol: savgol_cubic_dx}
+  licence: NOSA-1.3
+  role: ORACLE
+  our_files: [src/rateest/filters/baselines.py, tests/oracle/test_oracle_savgol.py]
+  summary: "Smoothed-derivative baseline: our re-implementation of savgol_cubic_dx reproduces libSPRITE's own reference vectors (util/savgoltest.csv)."
+  adaptation: "Divided by dt (libSPRITE's derivative is per sample); kept as a separate baseline labelled 'linear-fit slope' because the weights are not a cubic fit."
+  verification: [tests/oracle/test_oracle_savgol.py::test_port_reproduces_libsprite_reference_vectors, tests/oracle/test_oracle_savgol.py::test_reference_vectors_are_the_quadratic_not_the_cubic_derivative]
+  status: used
+  notes: "Licence file is NOSA 1.3 (license.pdf), not 'NASA Public License v1' as the plan said. Finding E10-LIBSPRITE-SAVGOL."
+
+- id: P-rateest-04
+  experiment: E10
+  nasa_source: {repo: nasa/OnAIR, commit: "e8af1187203dbda3af00fbf3b1eec05103996e01", path: plugins/kalman/kalman_plugin.py, symbol: Plugin.__init__}
+  licence: NOSA-1.3
+  role: DESIGN-REFERENCE
+  our_files: [src/rateest/filters/kf_rate.py, tests/oracle/test_oracle_onair_structure.py]
+  summary: "Same constant-velocity model structure: transition [[1, 1], [0, 1]] (dt = 1 sample) and measurement [1, 0]."
+  adaptation: "dt from timestamps, CWNA process noise instead of 0.1 I, R measured, explicit initial state."
+  verification: [tests/oracle/test_oracle_onair_structure.py::test_onair_kalman_model_structure_matches_ours]
+  status: used
+  notes: "The plan expected OnAIR to be unavailable; it is present locally (cloned by PLAN 15). Finding E10-ONAIR-KALMAN."
+
+- id: P-rateest-05
+  experiment: E10
+  nasa_source: {repo: nasa-itc/42, commit: "edc7457615c81e6b969a5c61c03aaf67df7e763d", path: Source/42fsw.c, symbol: SpinnerFSW}
+  licence: NOSA-1.3
+  role: ORACLE
+  our_files: [src/rateest/filters/vector_rate.py, tests/oracle/test_oracle_42_spinner.py]
+  summary: "42's spin-stabilised controller estimates spin rate without the gyro from consecutive normalised transverse magnetometer fields; ported from reading into a test against our single-vector rate."
+  adaptation: "Ours uses the angle between unit vectors (exact) and the full vector; 42 uses the cross product (sin(w dt)/dt) in a known spin plane."
+  verification: [tests/oracle/test_oracle_42_spinner.py::test_spinner_rate_matches_our_single_vector_rate_in_the_spin_plane, tests/oracle/test_oracle_42_spinner.py::test_spin_axis_field_component_matters_to_ours_not_to_42]
+  status: used
+  notes: "The plan expected 42 to be unavailable-locally; it is present (PLAN 15). Finding E10-42-SPINNER."
+
+- id: P-rateest-06
+  experiment: E10
+  nasa_source: {repo: nasa-itc/42, commit: "edc7457615c81e6b969a5c61c03aaf67df7e763d", path: Kit/Source/fswkit.c, symbol: "UDUFactor, UDMeasUpdate, UDTimeUpdate"}
+  licence: NOSA-1.3
+  role: ORACLE
+  our_files: [src/rateest/filters/kf_rate.py, tests/oracle/test_oracle_42_ud.py]
+  summary: "Bierman U-D factorised Kalman filter, ported from reading; with two lines of UDTimeUpdate restored it equals our diagonal-Q filter sample for sample."
+  adaptation: "We keep the covariance (Joseph) form; the oracle covers only kind='diag' because 42's time update takes a diagonal process noise."
+  verification: [tests/oracle/test_oracle_42_ud.py::test_ud_measurement_update_equals_textbook_update, tests/oracle/test_oracle_42_ud.py::test_ud_time_update_as_written_does_not_propagate_covariance, tests/oracle/test_oracle_42_ud.py::test_repaired_ud_filter_equals_our_diagonal_q_filter]
+  status: used
+  notes: "DISCREPANCY E10-42-UDTIME: the C loop bound drops D(j) and neither C nor Fortran writes the new D back; unused inside 42."
+
+- id: P-rateest-07
+  experiment: E10
+  nasa_source: {repo: nasa/cml, commit: "unversioned", path: math_utils, symbol: backward-difference helper}
+  licence: unknown
+  role: CITED-ONLY
+  our_files: [src/rateest/filters/baselines.py]
+  summary: "Backward difference (tangential in the plan); written directly from its definition."
+  adaptation: "None needed."
+  verification: [tests/unit/test_baselines.py]
+  status: unavailable-locally
+  notes: "nasa/cml is not in ROOT/nasa_repos; nothing was read."
+
+# Vendored shared core (src/rateest/_core, copied from wsw-body-to-ned at commit 81d09f41; do not edit here).
+# Its NASA headers (42 Kit dcmkit/mathkit, GUNNS, generic_adcs utilities, simupy-flight, COTS-Star-Tracker) are
+# verified by the oracle tests of the upstream repo; this repo only checks the vendored bytes (test_vendor_integrity).
+- id: P-rateest-08
+  experiment: E10
+  nasa_source: {repo: "nasa-itc/42; nasa/gunns; nasa-itc/generic_adcs; nasa/simupy-flight; nasa/COTS-Star-Tracker", commit: "see src/rateest/_core headers", path: "see src/rateest/_core/conventions.py, frames.py, quat.py", symbol: "quaternion and frame conventions"}
+  licence: "NOSA-1.3; none/all-rights-reserved (generic_adcs, CITED-ONLY); BSD-3-Clause (COTS-Star-Tracker)"
+  role: ORACLE
+  our_files: [src/rateest/_core/conventions.py, src/rateest/_core/frames.py, src/rateest/_core/quat.py]
+  summary: "Vendored shared core; NASA cross-checks live upstream in wsw-body-to-ned."
+  adaptation: "Copied byte for byte (sha256 manifest)."
+  verification: [tests/unit/test_vendor_integrity.py]
+  status: used
+  notes: "Upstream verification: wsw-body-to-ned tests/oracle/*."

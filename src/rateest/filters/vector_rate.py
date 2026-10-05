@@ -26,6 +26,14 @@ NASA-INSPIRATION:
   what we changed and why: derived from the body-frame kinematics du/dt = u x w; a symmetric weighted least-squares
                   combination of the two vectors instead of the sun-plus-projected-magnetometer rule.
   verified by:    tests/oracle/test_oracle_generic_adcs_rate.py
+NASA-INSPIRATION:
+  source:   nasa-itc/42@edc7457615c81e6b969a5c61c03aaf67df7e763d  Source/42fsw.c::SpinnerFSW (spin rate from the transverse magnetometer field)
+  licence:  NOSA-1.3 (License/NASA Open Source Software Agreement.pdf)
+  role:     ORACLE
+  what we took:   nothing copied; the spinner's w = (B1 Bold2 - B2 Bold1) / DT is ported from reading into the test.
+  what we changed and why: we use the angle between consecutive unit vectors (exact) instead of the cross product
+                  (sin(w dt) / dt), and the full vector instead of a known spin plane.
+  verified by:    tests/oracle/test_oracle_42_spinner.py
 """
 
 from __future__ import annotations
