@@ -316,3 +316,31 @@ def nis_stats(result: KFResult, mask=None, window: int | None = None) -> dict[st
     return {"n": n, "mean_nis": mean, "lo95": lo, "hi95": hi, "consistent": bool(lo <= mean <= hi),
             "frac_in_band": float(np.mean((nis[m] >= pl) & (nis[m] <= ph))), "rho1": rho1,
             "rho1_bound": float(1.96 / np.sqrt(n))}
+
+
+# ------------------------------------------------------------------ steady state
+def steady_state_riccati(q: float, r: float, dt: float, kind: str = "cwna", tol: float = 1e-15,
+                         max_iter: int = 200000) -> dict[str, np.ndarray]:
+    """Steady-state predicted covariance P_pred, gain K and posterior P by iterating the Riccati recursion
+    P_pred = A P A^T + Q, K = P_pred H^T / (H P_pred H^T + r), P = (I - K H) P_pred until it stops changing."""
+    A = np.array([[1.0, dt], [0.0, 1.0]])
+    H = np.array([[1.0, 0.0]])
+    Qm = process_noise(q, dt, kind)
+    P = np.diag([r, DEFAULT_P0_RATE])
+    for _ in range(max_iter):
+        Pp = A @ P @ A.T + Qm
+        Kk = Pp @ H.T / float((H @ Pp @ H.T)[0, 0] + r)
+        Pn = (np.eye(2) - Kk @ H) @ Pp
+        if np.max(np.abs(Pn - P)) <= tol * max(1.0, float(np.max(np.abs(P)))):
+            P = Pn
+            break
+        P = Pn
+    Pp = A @ P @ A.T + Qm
+    Kk = Pp @ H.T / float((H @ Pp @ H.T)[0, 0] + r)
+    return {"P_pred": Pp, "K": Kk.reshape(2), "P": (np.eye(2) - Kk @ H) @ Pp}
+
+
+def alpha_beta_from_kf(q: float, r: float, dt: float, kind: str = "cwna") -> tuple[float, float]:
+    """(alpha, beta) of the alpha-beta filter equal to the steady-state KF: alpha = K0, beta = K1 * dt."""
+    k = steady_state_riccati(q, r, dt, kind)["K"]
+    return float(k[0]), float(k[1] * dt)
