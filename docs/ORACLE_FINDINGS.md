@@ -15,3 +15,10 @@
 ## E9E10-PAL-KF (DISCREPANCY, from tools/nasa_oracles, re-verified here in task 10.7)
 - nasa/PrognosticsAlgorithmLibrary MATLAB/+Observers/KalmanFilter.m `estimate()` forms the innovation from the
   previous posterior, `zk = z - (C*KF.x + D*u)`, instead of from the prediction `C*xkk1`. Exact only when A = I.
+- Re-verified in `tests/oracle/test_oracle_kalman.py`: the literal port differs from the textbook one by > 1e-3 and
+  has a larger rate RMSE on a sine + ramp; with the one-line fix PAL equals our filter to 1e-11. Also note PAL
+  initialises P = Q (not a user P0), so its first gain is small.
+
+## E10-ONAIR-KALMAN (from tools/nasa_oracles, MINOR)
+- OnAIR kalman_plugin discards its initial value (simdkalman default x0 = 0, P0 = 25 I is used). Our filter takes
+  x0 and P0 explicitly (default x0 = [first sample, 0]).

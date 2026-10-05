@@ -39,3 +39,28 @@ hover 0 % rejected.
 t, accelerometer, magnetometer and quaternion. `tests/unit/test_no_gyro_leak.py`: no estimator function has a gyro
 parameter; no estimator module names a gyro column; perturbing gx/gy/gz leaves angles and rate estimates
 bit-identical.
+
+## 4. NASA cross-checks (task 10.7)
+
+- **Textbook KF** (`tests/oracle/test_oracle_kalman.py`): a plain matrix implementation with `scipy.linalg.inv`
+  and the standard covariance update reproduces `kf_rate_batch` (closed-form 2x2, Joseph update) and
+  `KFRateStream` to 1e-11 rad / 1e-9 rad/s.
+- **PrognosticsAlgorithmLibrary KalmanFilter.m** (MATLAB read as a spec, ported line by line): with the textbook
+  innovation it reproduces our sequences exactly once our filter is started from PAL's first prior
+  (x0 = A x_init, P0 = A Q A^T + Q, because PAL initialises P = Q and predicts before its first update). The
+  literal port (innovation from the previous posterior) differs and has a larger rate error on the CV model —
+  DISCREPANCY E9E10-PAL-KF, re-verified here.
+- **generic_adcs AD_rateEst / calc_wmag / calc_wsol** (READ AND CITE ONLY, no licence): implemented from first
+  principles in `rateest.filters.vector_rate`. A world-fixed direction seen from the body moves as du/dt = u x w,
+  so one vector gives the rate perpendicular to it, w_perp = unit(u_k x u_{k-1}) * angle / dt (the generic_adcs
+  single-vector form, sign checked against analytic truth), and two vectors (accelerometer "up" and the
+  magnetometer) give the full rate by weighted least squares. **How it differs from the KF:** it differentiates
+  directions sample by sample with no motion model and no memory, so, like the backward difference, its noise grows
+  as 1/dt and it cannot trade lag for noise except by an ad-hoc moving average (generic_adcs `enable_filter`,
+  our `smooth_n`); on the other hand it needs no Euler angles (no gimbal lock, no unwrap) and returns body rates
+  directly. The KF instead assumes the rate is nearly constant between samples (CWNA model) and lets q set
+  the lag/noise balance explicitly, with a covariance and NIS to check the tuning.
+- **OnAIR kalman_plugin** (present locally after PLAN 15): its simdkalman model is transition [[1, 1], [0, 1]]
+  and observation [[1, 0]], i.e. our A at dt = 1 sample and our H (`tests/oracle/test_oracle_onair_structure.py`,
+  text read; the numerical plugin check is ROOT/tools/nasa_oracles/checks/e10_onair_kalman.py). Differences on
+  purpose: dt from timestamps, CWNA Q instead of 0.1 I, R measured, initial state passed explicitly.
