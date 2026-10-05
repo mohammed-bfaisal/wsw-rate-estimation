@@ -6,6 +6,7 @@ Provenance: scenario=e10_slow_fast_rotation, seed=101, profile=nominal, satsim_c
 ## Method
 Roll and pitch come from the accelerometer, yaw from the tilt-compensated magnetometer; the angles are unwrapped and fed, one axis at a time, to a constant-velocity Kalman filter x = [theta, omega], A = [[1, dt], [0, 1]], H = [1, 0], dt from the timestamps, process noise Q = q [[dt^3/3, dt^2/2], [dt^2/2, dt]] (white angular acceleration, PSD q in rad^2/s^3). R is the variance of the angle on the first hover (per axis, deg: 0.061, 0.061, 0.578). The estimator never sees the gyro; the reference (satsim truth sidecar body rate (satsim-truth-v1)) is used only to score. Euler rates are mapped to body rates with the measured angles.
 Data: 4135 samples, median dt 10.0 ms (max 10.0 ms), 0 missing rows, 0 dropped for bad timestamps; labels hover 1335, slow 2400, fast 400, translating (excluded) 0.
+Data quality: 1 magnetometer steps > 8 uT (at 38.56 s).
 
 ## Result: the lag-versus-noise trade-off
 **[TWIN] No q in 15 log-spaced values from 0.001 to 1e+04 gives lag under 94.1 ms and hover noise under 0.51 deg/s simultaneously: the setting that tracks the fast rotation best (q = 0.1) has 3.09 deg/s of hover noise, the one that is best on the slow rotation (q = 0.001) lags 255.8 ms, and the backward difference has 22.87 deg/s of noise at 34.8 ms lag.**

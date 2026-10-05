@@ -1,0 +1,33 @@
+{
+ "schema": "rateest-golden-v1",
+ "source": "TWIN",
+ "read_back_as": "REPLAY",
+ "sentence": "This result is from the digital twin; it has not been measured on hardware.",
+ "provenance": {
+  "source": "TWIN",
+  "satsim_version": "1.0.0",
+  "satsim_commit": "33b1c46ae9c0d620087e1812ad7849d4a0ca5567",
+  "scenario": "e10_slow_fast_rotation",
+  "seed": 101,
+  "profile": "nominal",
+  "sentence": "This result is from the digital twin; it has not been measured on hardware.",
+  "output_hash": "6624ff0e1393a18d71c0c22d44c9314f93118a5c32e6b334870f5fb487e2a6f5",
+  "scenario_path": "scenarios/e10_slow_fast_rotation.yaml",
+  "chip_mode": "M4G"
+ },
+ "n_samples": 4135,
+ "files": {
+  "log.csv": {
+   "sha256": "71e2ebdddf9f4102dc555cb876b5a442fbdc6aa9714349fca0fcb0240f6f1bd3",
+   "bytes": 440448
+  },
+  "log.csv.units.json": {
+   "sha256": "82afec3d2fef44a2c1a94114e02da638b20525a88831290517c0a71dfd53648f",
+   "bytes": 2048
+  },
+  "log.csv.truth.json": {
+   "sha256": "080939929fdf7a494d0455666f6ef82a580b736489bfd1c15c0e0b9a7b85b902",
+   "bytes": 58145
+  }
+ }
+}

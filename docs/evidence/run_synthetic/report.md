@@ -6,6 +6,7 @@ Provenance: seed=8, generator=rateest.e10.synthetic, noise_scale=1.0.
 ## Method
 Roll and pitch come from the accelerometer, yaw from the tilt-compensated magnetometer; the angles are unwrapped and fed, one axis at a time, to a constant-velocity Kalman filter x = [theta, omega], A = [[1, dt], [0, 1]], H = [1, 0], dt from the timestamps, process noise Q = q [[dt^3/3, dt^2/2], [dt^2/2, dt]] (white angular acceleration, PSD q in rad^2/s^3). R is the variance of the angle on the first hover (per axis, deg: 0.065, 0.065, 0.583). The estimator never sees the gyro; the reference (analytic truth rate) is used only to score. Euler rates are mapped to body rates with the measured angles.
 Data: 4200 samples, median dt 10.0 ms (max 10.0 ms), 0 missing rows, 0 dropped for bad timestamps; labels hover 1600, slow 2000, fast 600, translating (excluded) 0.
+Data quality: no data-quality flags (no gaps, no reordering, no NaN rows, no accelerometer spikes, no magnetometer steps).
 
 ## Result: the lag-versus-noise trade-off
 **[SIMULATED] No q in 15 log-spaced values from 0.001 to 1e+04 gives lag under 30.2 ms and hover noise under 1.22 deg/s simultaneously: the setting that tracks the fast rotation best (q = 3.16) has 6.65 deg/s of hover noise, the one that is best on the slow rotation (q = 0.0316) lags 109.7 ms, and the backward difference has 48.96 deg/s of noise at 7.9 ms lag.**

@@ -1,0 +1,14 @@
+# Device driver selection for this repo (satsim HAL site format). Switching to hardware is ONE line:
+#   devices.imu.driver: twin  ->  real      (or replay)
+# The twin port is NOT taken from here: rateest reads it from config/satsim_endpoints.json
+# (`satsim endpoints --write config/satsim_endpoints.json`); the value below is only satsim's own fallback.
+# Mode M4G = the chip's accel/mag fusion WITHOUT the gyro (E10 withholds the gyro from the estimator).
+devices:
+  imu:
+    driver: twin
+    twin: {bus: tcp, host: 127.0.0.1, port: 7710}
+    replay: {trace: reports/e10_trace.satsim}   # made by: python scripts/make_golden.py --trace reports/e10_trace.satsim
+    real: {bus: 1}
+    addresses: [40, 41]
+    mode: M4G
+    mapping: {axis_remap: [0, 1, 2], axis_sign: [1, 1, 1], scale: [1, 1, 1], bias: [0, 0, 0]}

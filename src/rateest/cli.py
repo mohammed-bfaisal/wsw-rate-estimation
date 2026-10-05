@@ -108,6 +108,39 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_twin(args: argparse.Namespace) -> int:
+    """Twin tuning (task 10.11): profile sweep, one-knob sensitivity, fault rehearsal. Private in-process twins."""
+    try:
+        import satsim  # noqa: F401
+
+        from .e10 import twin as TW
+    except ImportError as e:
+        print(f"satsim not installed: {e}", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    what = ("sweep", "knobs", "faults") if args.what == "all" else (args.what,)
+    seeds = tuple(int(s) for s in args.seeds.split(","))
+    if "sweep" in what:
+        res = TW.sensitivity(seeds=seeds, duration_s=args.duration)
+        _write(out / "twin_sensitivity.json", json.dumps(res, indent=1, default=float))
+        _write(out / "twin_sensitivity.md", TW.sensitivity_markdown(res))
+        TW.plot_sensitivity(res, out / "twin_sensitivity.png")
+        print(TW.sensitivity_markdown(res))
+    if "knobs" in what:
+        rows = TW.one_knob(duration_s=args.duration)
+        _write(out / "twin_one_knob.json", json.dumps(rows, indent=1, default=float))
+        _write(out / "twin_one_knob.md", "# E10 one-knob twin sensitivity (TWIN)\n\n" + md_table(
+            [{k: v for k, v in r.items() if not k.startswith("r_deg")} for r in rows]) + "\n")
+        print(md_table([{k: v for k, v in r.items() if not k.startswith("r_deg")} for r in rows]))
+    if "faults" in what:
+        rows = TW.fault_rehearsal()
+        _write(out / "twin_faults.json", json.dumps(rows, indent=1, default=float))
+        _write(out / "twin_faults.md", TW.faults_markdown(rows))
+        print(TW.faults_markdown(rows))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rateest", description="WSW E10: gyro-less angular rate estimation")
     p.add_argument("--version", action="version", version=f"rateest {__version__}")
@@ -137,6 +170,12 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--scenario", default=None, help="satsim scenario YAML (default: satsim's e10 scenario)")
     r.add_argument("--no-context", action="store_true", help="skip the noise-amplification context paragraph")
     r.set_defaults(func=cmd_run)
+    w = sub.add_parser("twin", help="twin tuning on private satsim twins: profile sweep, one-knob, fault rehearsal")
+    w.add_argument("what", nargs="?", default="all", choices=("all", "sweep", "knobs", "faults"))
+    w.add_argument("--seeds", default="101,102,103")
+    w.add_argument("--duration", type=float, default=None, help="shorten the scenario (s); default: full 42 s")
+    w.add_argument("--out", default="reports/e10_twin")
+    w.set_defaults(func=cmd_twin)
     return p
 
 

@@ -1,0 +1,85 @@
+{
+  "schema": "bodyned-imu-log-v1",
+  "units": {
+    "t": "s",
+    "ax": "m/s^2",
+    "ay": "m/s^2",
+    "az": "m/s^2",
+    "gx": "deg/s",
+    "gy": "deg/s",
+    "gz": "deg/s",
+    "mx": "uT",
+    "my": "uT",
+    "mz": "uT",
+    "qw": "1",
+    "qx": "1",
+    "qy": "1",
+    "qz": "1",
+    "gravx": "m/s^2",
+    "gravy": "m/s^2",
+    "gravz": "m/s^2",
+    "segment": "label"
+  },
+  "frames": {
+    "vectors": "BNO055 chip frame (x, y on the board, z out of the top; satsim mounts it x forward, y left, z up)",
+    "quaternion": "Hamilton scalar first (w, x, y, z), chip -> BNO055 world frame (ENU in satsim)",
+    "gravity_sign": "gravity register has the accelerometer's sign: +9.81 on z when flat (points up)"
+  },
+  "source": "TWIN",
+  "provenance": {
+    "source": "TWIN",
+    "satsim_version": "1.0.0",
+    "satsim_commit": "33b1c46ae9c0d620087e1812ad7849d4a0ca5567",
+    "scenario": "e10_slow_fast_rotation",
+    "seed": 101,
+    "profile": "nominal",
+    "sentence": "This result is from the digital twin; it has not been measured on hardware.",
+    "output_hash": "6624ff0e1393a18d71c0c22d44c9314f93118a5c32e6b334870f5fb487e2a6f5",
+    "scenario_path": "scenarios/e10_slow_fast_rotation.yaml",
+    "chip_mode": "M4G"
+  },
+  "segments": [
+    {
+      "kind": "hover",
+      "t_start": 0.0,
+      "t_end": 5.0,
+      "rate_dps": null
+    },
+    {
+      "kind": "rotate",
+      "t_start": 5.0,
+      "t_end": 23.0,
+      "rate_dps": 20
+    },
+    {
+      "kind": "hover",
+      "t_start": 23.0,
+      "t_end": 26.0,
+      "rate_dps": null
+    },
+    {
+      "kind": "rotate",
+      "t_start": 26.0,
+      "t_end": 30.0,
+      "rate_dps": 90
+    },
+    {
+      "kind": "hover",
+      "t_start": 30.0,
+      "t_end": 33.0,
+      "rate_dps": null
+    },
+    {
+      "kind": "rotate",
+      "t_start": 33.0,
+      "t_end": 39.0,
+      "rate_dps": 30
+    },
+    {
+      "kind": "hover",
+      "t_start": 39.0,
+      "t_end": 42.0,
+      "rate_dps": null
+    }
+  ]
+}

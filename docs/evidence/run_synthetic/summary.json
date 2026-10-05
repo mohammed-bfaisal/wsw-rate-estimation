@@ -32,6 +32,24 @@
   false
  ],
  "headline": "[SIMULATED] No q in 15 log-spaced values from 0.001 to 1e+04 gives lag under 30.2 ms and hover noise under 1.22 deg/s simultaneously: the setting that tracks the fast rotation best (q = 3.16) has 6.65 deg/s of hover noise, the one that is best on the slow rotation (q = 0.0316) lags 109.7 ms, and the backward difference has 48.96 deg/s of noise at 7.9 ms lag.",
+ "quality": {
+  "n": 4200,
+  "dt_median_s": 0.009999999999999787,
+  "gaps": [],
+  "gap_samples_missing": 0,
+  "reordered": 0,
+  "duplicates": 0,
+  "missing_rows": 0,
+  "accel_norm": {
+   "n": 0,
+   "runs": []
+  },
+  "mag_step": {
+   "n": 0,
+   "times": []
+  },
+  "any": false
+ },
  "nis_consistent": {
   "q": 0.1,
   "mean_nis": 1.0728641509839436,

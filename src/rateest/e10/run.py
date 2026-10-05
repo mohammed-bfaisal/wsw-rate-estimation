@@ -200,9 +200,13 @@ class RunResult:
     r: list[float]
     r_floored: list[bool]
     angle_method: str
+    quality: dict[str, Any] = field(default_factory=dict)
 
 
 def analyse(ds: Dataset, angle_method: str = "accel_mag", q_grid=TR.DEFAULT_Q_GRID) -> RunResult:
+    from .quality import quality_flags
+
+    qflags = quality_flags(ds.log)
     log, ref_c, lab_c, info = clean_log(ds.log, ds.ref_body_dps, ds.labels)
     assert ref_c is not None and lab_c is not None
     ref: np.ndarray = ref_c
@@ -224,7 +228,7 @@ def analyse(ds: Dataset, angle_method: str = "accel_mag", q_grid=TR.DEFAULT_Q_GR
     floored = [float(x) < R_FLOOR_RAD2 for x in r_raw]
     prov = dict(ds.provenance, angle_method=angle_method, reference=ds.reference)
     res = TR.sweep(view.t, ang, ref, lab, q_grid, r=r, source=ds.source, provenance=prov)
-    return RunResult(ds, res, ang, r, floored, angle_method)
+    return RunResult(ds, res, ang, r, floored, angle_method, qflags)
 
 
 # ------------------------------------------------------------------ outputs
@@ -320,6 +324,7 @@ def report_markdown(rr: RunResult, context_paragraph: str | None = None) -> str:
         f"(max {c.get('dt_max_s', float('nan')) * 1000:.1f} ms), {c.get('missing_rows', 0)} missing rows, "
         f"{c.get('dropped_bad_time', 0)} dropped for bad timestamps; labels hover {cnt['hover']}, slow {cnt['slow']}, "
         f"fast {cnt['fast']}, translating (excluded) {cnt['translating']}.",
+        f"Data quality: {_describe_quality(rr.quality)}.",
         "",
         "## Result: the lag-versus-noise trade-off",
         f"**{res.headline}**",
@@ -355,6 +360,12 @@ def report_markdown(rr: RunResult, context_paragraph: str | None = None) -> str:
     return "\n".join(lines)
 
 
+def _describe_quality(flags: dict[str, Any]) -> str:
+    from .quality import describe
+
+    return describe(flags) if flags else "not checked"
+
+
 def write_outputs(rr: RunResult, out: str | Path, with_context: bool = True) -> dict[str, Path]:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -387,7 +398,7 @@ def summary(rr: RunResult) -> dict[str, Any]:
     return {"schema": "rateest-run-v1", "source": ds.source, "reference": ds.reference,
             "sentence": SOURCE_SENTENCE.get(ds.source, ""), "provenance": ds.provenance, "cleaning": ds.cleaning,
             "angle_method": rr.angle_method, "r_deg": [float(np.degrees(np.sqrt(x))) for x in rr.r],
-            "r_floored": rr.r_floored, "headline": res.headline,
+            "r_floored": rr.r_floored, "headline": res.headline, "quality": rr.quality,
             "nis_consistent": {k: mk["nis_consistent"][k] for k in ("q", "mean_nis", "noise_dps", "lag_ms")},
             "best_slow": None if not mk["best_slow"] else {k: mk["best_slow"][k] for k in ("q", "rmse_dps",
                                                                                           "noise_dps", "lag_ms")},

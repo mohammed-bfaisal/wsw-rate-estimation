@@ -28,3 +28,17 @@ rateest run --source csv:path/to/log.csv --out reports/e10   # a recorded log (g
 Writes `report.md` (two pages; headline generated from the numbers), `tradeoff.{json,md,png}`, `timeseries.png`
 and `summary.json`. Every output carries its source tag (SYNTHETIC, TWIN, REPLAY, REAL). See docs/E10_METHOD.md
 section 5.
+
+## Satsim connection and twin tuning (task 10.11)
+
+```
+python -m satsim endpoints --write config/satsim_endpoints.json   # ports come from this file, never hard-coded
+rateest run --source satsim --out reports/e10_twin                 # private twin, e10 scenario, BNO055 in M4G
+rateest run --source csv:tests/data/golden_e10/log.csv             # committed golden twin recording, offline (REPLAY)
+rateest twin all --out reports/e10_twin_tuning                     # profile sweep, one-knob, fault rehearsal
+python scripts/twin_vs_real.py reports/e10_twin reports/e10_real   # hardware day comparison (NOT MEASURED until then)
+```
+
+Driver selection is one line in `config/site.yaml` (`twin | replay | real`). `rateest.satsim_seam.probe(twin)` is
+the hook for satsim's all-repos check. Details, circularity statement and requests: docs/SATSIM_CONNECTION.md,
+docs/HARDWARE_DAY_wsw-rate-estimation.md, docs/SATSIM_REQUESTS.md.
