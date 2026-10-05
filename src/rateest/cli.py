@@ -3,6 +3,7 @@
     rateest tradeoff [--seed N] [--noise-scale K] [--out DIR]     task 10.5: lag-vs-noise sweep on SIMULATED data
     rateest sanity [--q Q] [--out DIR]                               task 10.6: synthetic checks vs steady-state theory
     rateest context [--out DIR]                                      task 10.8: noise amplification 1/dt vs a gyro
+    rateest run --source {synthetic,satsim,csv:<path>} [--out DIR]   task 10.9: end-to-end run and 2-page report
 """
 
 from __future__ import annotations
@@ -89,6 +90,24 @@ def cmd_context(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    from .e10 import run as RUN
+
+    try:
+        ds = RUN.load_source(args.source, seed=args.seed, noise_scale=args.noise_scale, profile=args.profile,
+                             scenario=args.scenario)
+    except ImportError as e:
+        print(f"source {args.source!r} unavailable: {e} (satsim not installed?)", file=sys.stderr)
+        return 2
+    rr = RUN.analyse(ds, angle_method=args.angles)
+    paths = RUN.write_outputs(rr, Path(args.out), with_context=not args.no_context)
+    print(f"[{ds.source}] {RUN.SOURCE_SENTENCE.get(ds.source, '')}")
+    print(rr.tradeoff.headline)
+    for k, p in paths.items():
+        print(f"{k}: {p}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rateest", description="WSW E10: gyro-less angular rate estimation")
     p.add_argument("--version", action="version", version=f"rateest {__version__}")
@@ -107,6 +126,17 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("context", help="noise amplification by differentiation vs a rate gyro (figure + paragraph)")
     c.add_argument("--out", default="reports/e10")
     c.set_defaults(func=cmd_context)
+    r = sub.add_parser("run", help="end-to-end E10 run on one source: trade-off, figures and a 2-page report")
+    r.add_argument("--source", default="synthetic", help="synthetic | satsim | csv:<path> (CSV or JSONL log)")
+    r.add_argument("--out", default="reports/e10")
+    r.add_argument("--angles", default="accel_mag", choices=("accel_mag", "quaternion"),
+                   help="angle measurement: our accel/mag angles (default) or the chip's M4G quaternion")
+    r.add_argument("--seed", type=int, default=None, help="synthetic seed (default 7) or satsim scenario seed")
+    r.add_argument("--noise-scale", type=float, default=1.0, help="synthetic noise multiplier")
+    r.add_argument("--profile", default=None, help="satsim device profile (nominal, quiet, harsh, worst)")
+    r.add_argument("--scenario", default=None, help="satsim scenario YAML (default: satsim's e10 scenario)")
+    r.add_argument("--no-context", action="store_true", help="skip the noise-amplification context paragraph")
+    r.set_defaults(func=cmd_run)
     return p
 
 

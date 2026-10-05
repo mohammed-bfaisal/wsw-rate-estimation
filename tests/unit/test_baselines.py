@@ -84,3 +84,24 @@ def test_transient_kf_converges_to_alpha_beta():
     assert abs(kf.gain_omega[-1] * 0.01 - beta) < 1e-9
     _, ab_om = B.alpha_beta(t, z, alpha, beta)
     assert np.max(np.abs(kf.omega[-500:] - ab_om[-500:])) < 1e-6        # transients forgotten
+
+
+def test_savgol_centred_survives_missing_samples_at_the_edges():
+    """DEFECT-FIX (task 10.9): a NaN within half a window of either end made scipy's edge polyfit raise
+    'array must not contain infs or NaNs'. Missing samples must give NaN near the gap, not a crash, and leave the
+    estimate elsewhere identical to the gap-free result."""
+    from rateest.filters.baselines import savgol_centred
+
+    t = np.arange(400) * 0.01
+    th = np.sin(2 * np.pi * 0.5 * t)
+    ref = savgol_centred(t, th, 11)
+    gap = th.copy()
+    gap[[2, 200, 201, 397]] = np.nan
+    out = savgol_centred(t, gap, 11)
+    assert out.shape == th.shape
+    far = np.ones(len(t), bool)
+    for k in (2, 200, 201, 397):
+        far[max(0, k - 5):k + 6] = False
+    far[:5] = far[-5:] = False
+    np.testing.assert_allclose(out[far], ref[far], rtol=0, atol=1e-9)
+    assert np.isnan(out[200]) and np.isnan(out[397])

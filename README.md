@@ -16,3 +16,15 @@ python -m pytest -q
 
 satsim is optional: put `..\wsw-satsim\src` on PYTHONPATH to enable the twin path; tests that need it skip with
 the reason `satsim not installed` otherwise.
+
+## End-to-end run (task 10.9)
+
+```
+rateest run --source synthetic --out reports/e10            # SIMULATED E10 protocol
+rateest run --source satsim --out reports/e10_twin           # private satsim twin, scenario e10 (BNO055 M4G)
+rateest run --source csv:path/to/log.csv --out reports/e10   # a recorded log (gyro = reference)
+```
+
+Writes `report.md` (two pages; headline generated from the numbers), `tradeoff.{json,md,png}`, `timeseries.png`
+and `summary.json`. Every output carries its source tag (SYNTHETIC, TWIN, REPLAY, REAL). See docs/E10_METHOD.md
+section 5.

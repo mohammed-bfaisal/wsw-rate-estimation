@@ -64,3 +64,35 @@ bit-identical.
   and observation [[1, 0]], i.e. our A at dt = 1 sample and our H (`tests/oracle/test_oracle_onair_structure.py`,
   text read; the numerical plugin check is ROOT/tools/nasa_oracles/checks/e10_onair_kalman.py). Differences on
   purpose: dt from timestamps, CWNA Q instead of 0.1 I, R measured, initial state passed explicitly.
+
+## 5. End-to-end run and report (task 10.9)
+
+`rateest run --source {synthetic,satsim,csv:<path>} --out reports/e10` (module `rateest.e10.run`) loads one
+dataset, cleans it, runs the 15-value q sweep and writes `report.md` (two pages: source label and provenance,
+method, generated headline, compact table of the baselines and the marked KF settings, the Pareto plot, a rate
+trace plot, the why-a-gyro paragraph, limits), `tradeoff.{json,md,png}`, `timeseries.png` and `summary.json`
+(schema `rateest-run-v1`, the numbers the golden test compares).
+
+Reference and labels per source (the estimator side is always the gyro-free `estimator_view`):
+
+| source | reference rate (scoring only) | labels | source tag |
+|---|---|---|---|
+| `synthetic` | analytic truth | the generator's motion plan | SYNTHETIC (SIMULATED) |
+| `satsim` | truth sidecar `attitude.wx..wz` interpolated to the IMU times (BNO055 in M4G: gyro registers read 0) | the scenario's motion plan (`rate_dps` < 45 slow, else fast) | TWIN |
+| `csv:<path>` | gyro columns; if they are all zero and `<file>.truth.json` exists, the truth sidecar | `segment` column, else plan segments in the sidecar, else the gyro/reference rule of 10.1 | sidecar's source, else REAL; a TWIN file becomes REPLAY |
+
+Edge cases (tests/unit/test_run.py): timestamps are sorted and duplicates/NaN dropped (counted); missing
+accel/mag rows are bridged by the filter's prediction (baselines give NaN near the gap; the centred
+Savitzky-Golay baseline used to crash on a gap near either end: DEFECT-FIX, tests/unit/test_baselines.py::
+test_savgol_centred_survives_missing_samples_at_the_edges); uneven dt is used exactly; yaw is unwrapped across
++-180 deg; a flat (stuck) angle would give R = 0, so R is floored at the BNO055 Euler quantisation variance
+(1/16 deg)^2 / 12 and the report says "(floored)".
+
+Seeded golden test: `tests/golden/e10_synthetic_seed7.json` holds the summary of `rateest run --source synthetic`
+(seed 7); the test compares the generated headline exactly and the marked numbers to 1e-6.
+
+Twin observation (not a defect): in the e10 scenario the BNO055's magnetometer calibration reaches level 3 during
+the roll rotation (about t = 38.6 s) and the chip then applies its hard-iron offset, as the real chip does; the
+magnetometer output steps by ~15 uT and the measured yaw by ~18 deg, which shows up as one rate spike in every
+estimator. On hardware, calibrate the magnetometer (figure-of-eight) before the logged run; see
+docs/HARDWARE_DAY_wsw-rate-estimation.md (task 10.11).

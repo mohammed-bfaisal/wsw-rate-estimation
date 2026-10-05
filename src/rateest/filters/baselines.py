@@ -78,6 +78,18 @@ def savgol_centred(t, theta, window: int = 11, polyorder: int = 3) -> np.ndarray
 
     window = _check_window(window, polyorder)
     th = np.asarray(theta, float)
+    if not np.isfinite(th).all():
+        # missing samples (DEFECT-FIX, task 10.9): scipy's edge fit cannot take NaN; use the centre coefficients
+        # in a sliding window instead, which gives NaN within half a window of a gap and of either end
+        from numpy.lib.stride_tricks import sliding_window_view
+        from scipy.signal import savgol_coeffs
+
+        c = savgol_coeffs(window, polyorder, deriv=1, delta=_median_dt(t), use="dot")
+        nan_out = np.full(th.shape, np.nan)
+        if len(th) >= window:
+            h = window // 2
+            nan_out[h:len(th) - h] = sliding_window_view(th, window, axis=0) @ c
+        return nan_out
     out = savgol_filter(th, window, polyorder, deriv=1, delta=_median_dt(t), axis=0, mode="interp")
     return np.asarray(out, float)
 

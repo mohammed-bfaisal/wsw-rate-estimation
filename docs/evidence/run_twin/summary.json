@@ -1,0 +1,64 @@
+{
+ "schema": "rateest-run-v1",
+ "source": "TWIN",
+ "reference": "satsim truth sidecar body rate (satsim-truth-v1)",
+ "sentence": "This result is from the digital twin; it has not been measured on hardware.",
+ "provenance": {
+  "source": "TWIN",
+  "satsim_version": "1.0.0",
+  "satsim_commit": "33b1c46ae9c0d620087e1812ad7849d4a0ca5567",
+  "scenario": "e10_slow_fast_rotation",
+  "seed": 101,
+  "profile": "nominal",
+  "sentence": "This result is from the digital twin; it has not been measured on hardware.",
+  "output_hash": "6624ff0e1393a18d71c0c22d44c9314f93118a5c32e6b334870f5fb487e2a6f5",
+  "scenario_path": "../wsw-satsim/scenarios/e10_slow_fast_rotation.yaml",
+  "chip_mode": "M4G"
+ },
+ "cleaning": {
+  "n_in": 4135,
+  "n_out": 4135,
+  "dropped_bad_time": 0,
+  "reordered": false,
+  "missing_rows": 0,
+  "dt_median_s": 0.009999999999999787,
+  "dt_max_s": 0.010000000000005116,
+  "dt_cv": 1.9356109940815521e-13
+ },
+ "angle_method": "accel_mag",
+ "r_deg": [
+  0.06139745150452877,
+  0.061190872252198575,
+  0.5782819877812428
+ ],
+ "r_floored": [
+  false,
+  false,
+  false
+ ],
+ "headline": "[TWIN] No q in 15 log-spaced values from 0.001 to 1e+04 gives lag under 94.1 ms and hover noise under 0.51 deg/s simultaneously: the setting that tracks the fast rotation best (q = 0.1) has 3.09 deg/s of hover noise, the one that is best on the slow rotation (q = 0.001) lags 255.8 ms, and the backward difference has 22.87 deg/s of noise at 34.8 ms lag.",
+ "nis_consistent": {
+  "q": 1.0,
+  "mean_nis": 0.9942181823541715,
+  "noise_dps": 6.2789305875156,
+  "lag_ms": 52.914041516659935
+ },
+ "best_slow": {
+  "q": 0.001,
+  "rmse_dps": 5.43002020087965,
+  "noise_dps": 0.5102568405223461,
+  "lag_ms": 255.84902582816878
+ },
+ "best_fast": {
+  "q": 0.1,
+  "rmse_dps": 13.622590352677971,
+  "noise_dps": 3.088239127630039,
+  "lag_ms": 94.13123541547382
+ },
+ "backward_diff": {
+  "noise_dps": 22.87425870745213,
+  "lag_ms": 34.77120832511229,
+  "rmse_slow_dps": 75.4309169357214,
+  "rmse_fast_dps": 181.89132125678267
+ }
+}
