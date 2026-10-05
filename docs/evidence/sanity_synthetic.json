@@ -1,0 +1,77 @@
+[
+ {
+  "case": "sine 0.1 Hz",
+  "q": 1.0,
+  "n_seeds": 8,
+  "angle_noise_deg": 0.576650456379287,
+  "noise_theory_dps": 6.042700633346361,
+  "noise_measured_dps": 6.186381676564995,
+  "mean_curve_noise_dps": 2.1364172972597286,
+  "rmse_theory_dps": 6.043744772396899,
+  "rmse_measured_dps": 6.068629250327335,
+  "gain_theory": 1.0000015659997794,
+  "phase_lag_theory_ms": 40.24342699089367
+ },
+ {
+  "case": "sine 0.5 Hz",
+  "q": 1.0,
+  "n_seeds": 8,
+  "angle_noise_deg": 0.5733471928078514,
+  "noise_theory_dps": 6.033881381116736,
+  "noise_measured_dps": 5.992766871401434,
+  "mean_curve_noise_dps": 2.1332992207314474,
+  "rmse_theory_dps": 6.655077247697858,
+  "rmse_measured_dps": 6.722549809614749,
+  "gain_theory": 0.9999923546511396,
+  "phase_lag_theory_ms": 40.256280678303625
+ },
+ {
+  "case": "sine 2 Hz",
+  "q": 1.0,
+  "n_seeds": 8,
+  "angle_noise_deg": 0.5733471928078514,
+  "noise_theory_dps": 6.033881381116736,
+  "noise_measured_dps": 5.992766871401434,
+  "mean_curve_noise_dps": 2.1332992207314474,
+  "rmse_theory_dps": 46.725498315350166,
+  "rmse_measured_dps": 46.59901185581191,
+  "gain_theory": 0.9883937871494333,
+  "phase_lag_theory_ms": 42.22123471680018
+ },
+ {
+  "case": "constant 30 dps",
+  "q": 1.0,
+  "n_seeds": 8,
+  "angle_noise_deg": 0.57122226602862,
+  "noise_theory_dps": 6.028187617490594,
+  "noise_measured_dps": 6.048579565736851,
+  "mean_curve_noise_dps": 2.131286171296188,
+  "bias_theory_dps": 0.0,
+  "bias_measured_dps": -0.04637874300380444
+ },
+ {
+  "case": "step 0->40 dps",
+  "q": 1.0,
+  "n_seeds": 8,
+  "angle_noise_deg": 0.57122226602862,
+  "noise_theory_dps": 6.028187617490594,
+  "noise_measured_dps": 6.048579565736851,
+  "mean_curve_noise_dps": 2.131286171296188,
+  "rise_theory_s": 0.06734686718413929,
+  "rise_measured_s": 0.07643838007282966,
+  "delay50_theory_s": 0.040548967742291886,
+  "delay50_measured_s": 0.039078467946532136,
+  "overshoot_theory": 0.04326995234602071
+ },
+ {
+  "case": "ramp 10 dps/s",
+  "q": 1.0,
+  "n_seeds": 8,
+  "angle_noise_deg": 0.5735219606074581,
+  "noise_theory_dps": 6.034348956440684,
+  "noise_measured_dps": 6.178526667360665,
+  "mean_curve_noise_dps": 2.1334645335725866,
+  "lag_theory_s": 0.04011663506882111,
+  "lag_measured_s": 0.042134353622010866
+ }
+]

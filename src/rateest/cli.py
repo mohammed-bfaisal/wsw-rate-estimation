@@ -1,6 +1,8 @@
 """Command line: ``rateest`` (see README for the full list).
 
     rateest tradeoff [--seed N] [--noise-scale K] [--out DIR]     task 10.5: lag-vs-noise sweep on SIMULATED data
+    rateest sanity [--q Q] [--out DIR]                               task 10.6: synthetic checks vs steady-state theory
+    rateest context [--out DIR]                                      task 10.8: noise amplification 1/dt vs a gyro
 """
 
 from __future__ import annotations
@@ -12,15 +14,21 @@ from pathlib import Path
 
 from . import __version__
 
+NL = "\n"
+
+
+def _write(path: Path, text: str) -> None:
+    path.write_text(text, encoding="utf-8", newline=NL)
+
 
 def _write_tradeoff(res, out: Path, stem: str) -> dict[str, Path]:
     from .e10 import tradeoff as TR
 
     out.mkdir(parents=True, exist_ok=True)
     paths = {"json": out / f"{stem}.json", "md": out / f"{stem}.md", "png": out / f"{stem}.png"}
-    paths["json"].write_text(json.dumps(TR.to_json(res), indent=1, default=float), encoding="utf-8")
-    paths["md"].write_text(f"# E10 lag-versus-noise trade-off ({res.source})\n\n{res.headline}\n\n"
-                           f"{TR.table_markdown(res)}\n", encoding="utf-8")
+    _write(paths["json"], json.dumps(TR.to_json(res), indent=1, default=float))
+    _write(paths["md"], f"# E10 lag-versus-noise trade-off ({res.source})\n\n{res.headline}\n\n"
+                        f"{TR.table_markdown(res)}\n")
     TR.plot(res, paths["png"])
     return paths
 
@@ -40,6 +48,47 @@ def cmd_tradeoff(args: argparse.Namespace) -> int:
     return 0
 
 
+def md_table(rows: list[dict]) -> str:
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    out = ["| " + " | ".join(keys) + " |", "|" + "---|" * len(keys)]
+    for r in rows:
+        out.append("| " + " | ".join(f"{r[k]:.4g}" if isinstance(r.get(k), float) else str(r.get(k, ""))
+                                     for k in keys) + " |")
+    return NL.join(out)
+
+
+def cmd_sanity(args: argparse.Namespace) -> int:
+    import numpy as np
+
+    from .e10.theory import bandwidth_hz, sanity_checks
+
+    rows = sanity_checks(q=args.q, n_seeds=args.seeds)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    r = rows[0]["angle_noise_deg"]
+    bw = bandwidth_hz(args.q, float(np.radians(r)) ** 2, 0.01)
+    text = (f"# E10 synthetic sanity checks (SIMULATED)\n\nKalman q = {args.q:g} rad^2/s^3, {args.seeds} noise seeds "
+            f"per case, yaw angle from the magnetometer (noise {r:.3f} deg), 100 Hz; steady-state -3 dB rate "
+            f"bandwidth {bw:.2f} Hz.\n\n{md_table(rows)}\n")
+    _write(out / "sanity_synthetic.md", text)
+    _write(out / "sanity_synthetic.json", json.dumps(rows, indent=1))
+    print(text)
+    return 0
+
+
+def cmd_context(args: argparse.Namespace) -> int:
+    from .e10 import context as C
+
+    rows = C.noise_amplification(kf_q=1.0)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    C.plot_context(rows, out / "context_noise_gain.png")
+    _write(out / "context_noise_gain.md",
+           f"# Why spacecraft carry a gyro (SIMULATED)\n\n{C.paragraph(rows)}\n\n{md_table(rows)}\n")
+    print(C.paragraph(rows))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rateest", description="WSW E10: gyro-less angular rate estimation")
     p.add_argument("--version", action="version", version=f"rateest {__version__}")
@@ -50,6 +99,14 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--out", default="reports/e10")
     t.add_argument("--stem", default="tradeoff_synthetic")
     t.set_defaults(func=cmd_tradeoff)
+    s = sub.add_parser("sanity", help="synthetic sine/step/ramp checks against the steady-state KF theory")
+    s.add_argument("--q", type=float, default=1.0)
+    s.add_argument("--seeds", type=int, default=8)
+    s.add_argument("--out", default="reports/e10")
+    s.set_defaults(func=cmd_sanity)
+    c = sub.add_parser("context", help="noise amplification by differentiation vs a rate gyro (figure + paragraph)")
+    c.add_argument("--out", default="reports/e10")
+    c.set_defaults(func=cmd_context)
     return p
 
 
