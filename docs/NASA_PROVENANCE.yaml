@@ -99,3 +99,36 @@
   verification: [tests/unit/test_vendor_integrity.py]
   status: used
   notes: "Upstream verification: wsw-body-to-ned tests/oracle/*."
+- id: P-rateest-09
+  experiment: E10
+  nasa_source: {repo: nasa/COTS-Star-Tracker, commit: "a0c27d93053364bc39be63ef4c1229317986e144", path: py_src/star_tracker/star_tracker/array_transformations.py, symbol: "quat2attitude_matrix; rx_passive; ry_passive; rz_passive; attitude_matrix2quat"}
+  licence: BSD-3-Clause
+  role: ORACLE
+  our_files: [src/rateest/_core/quat.py, src/rateest/_core/conventions.py]
+  summary: "Scalar-last passive attitude matrix (Markley & Crassidis 2014 eq. 2.125) as the judge of the quaternion-to-DCM conversion, via vendored core from wsw-body-to-ned (upstream P-bodyned-01)."
+  adaptation: "Vendored byte for byte from wsw-body-to-ned dist/core_vendor; the oracle test runs upstream (tests/oracle/test_oracle_cots_star_tracker.py)."
+  verification: [tests/unit/test_vendor_integrity.py::test_every_vendored_file_matches_manifest]
+  status: used
+  notes: "This repo only checks the vendored bytes against the pinned sha256 manifest."
+- id: P-rateest-10
+  experiment: E10
+  nasa_source: {repo: nasa/gunns, commit: "b633c7617d26eb41f6e0ab85f0dfb055761d4a47", path: aspects/dynamics/GunnsDynEulerBase.cpp, symbol: "GunnsDynEulerBase::update, TOLSING, GunnsDynEuler{123,132,213,231,312,321}"}
+  licence: NOSA-1.3
+  role: ORACLE
+  our_files: [src/rateest/_core/quat.py, src/rateest/_core/conventions.py]
+  summary: "Euler extraction near gimbal lock (1e-6 rad singular band, third angle set to 0), via vendored core from wsw-body-to-ned (upstream P-bodyned-03)."
+  adaptation: "Vendored byte for byte from wsw-body-to-ned dist/core_vendor; the GUNNS comparison runs upstream (tests/oracle/test_oracle_gunns.py)."
+  verification: [tests/unit/test_vendor_integrity.py::test_every_vendored_file_matches_manifest]
+  status: used
+  notes: "This repo only checks the vendored bytes against the pinned sha256 manifest."
+- id: P-rateest-11
+  experiment: E10
+  nasa_source: {repo: nasa/simupy-flight, commit: "70754e6916afc206e8c0abb386d1a9c98bf8f561", path: simupy_flight/kinematics.py, symbol: body_to_NED_dcm}
+  licence: NOSA-1.3
+  role: ORACLE
+  our_files: [src/rateest/_core/frames.py]
+  summary: "body_to_NED_dcm returns the NED -> body matrix; its transpose equals the FRD -> NED rotation, via vendored core from wsw-body-to-ned (upstream P-bodyned-06)."
+  adaptation: "Vendored byte for byte from wsw-body-to-ned dist/core_vendor; the simupy test runs upstream (tests/oracle/test_oracle_simupy.py)."
+  verification: [tests/unit/test_vendor_integrity.py::test_every_vendored_file_matches_manifest]
+  status: used
+  notes: "This repo only checks the vendored bytes against the pinned sha256 manifest."
