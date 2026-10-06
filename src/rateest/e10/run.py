@@ -4,9 +4,10 @@ write the evidence plus a two-page report.
 Sources (``rateest run --source ...``):
 
 * ``synthetic``       the SIMULATED E10 protocol (:mod:`rateest.e10.synthetic`); reference = the analytic truth rate;
-* ``satsim``          a private in-process satsim twin running ``scenarios/e10_slow_fast_rotation.yaml`` (BNO055
-                      in M4G mode: the gyro registers read zero); reference = the scenario's truth sidecar body rate,
-                      labels = the scenario's motion PLAN (never the truth);
+* ``satsim``          a private in-process satsim twin running ``scenarios/e10_slow_fast_rotation_magcal.yaml``
+                      (BNO055 in M4G mode: the gyro registers read zero; it boots with its magnetometer calibration
+                      complete, satsim rateest-02, so no hard-iron step appears mid-run); reference = the scenario's
+                      truth sidecar body rate, labels = the scenario's motion PLAN (never the truth);
 * ``csv:<path>``      a recorded log (CSV or JSONL, canonical columns; units sidecar honoured). Reference = the gyro
                       columns; if the gyro reads zero everywhere (an M4G recording) and ``<file>.truth.json``
                       (satsim-truth-v1) lies next to the file, the truth rate is used instead. Labels = the
@@ -45,7 +46,7 @@ from .segments import label_from_gyro, label_from_plan
 #: R floor (rad^2): uniform quantisation of the BNO055 Euler output, 1/16 deg per LSB
 R_FLOOR_RAD2 = float(np.radians(1.0 / 16.0) ** 2 / 12.0)
 #: the satsim scenario for E10 (path relative to the satsim checkout)
-E10_SCENARIO = "scenarios/e10_slow_fast_rotation.yaml"
+E10_SCENARIO = "scenarios/e10_slow_fast_rotation_magcal.yaml"
 SCORING_LABELS = ("hover", "slow", "fast", "translating")
 SOURCE_SENTENCE = {
     "TWIN": TWIN_SENTENCE,

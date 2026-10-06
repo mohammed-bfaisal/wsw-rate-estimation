@@ -95,4 +95,6 @@ Twin observation (not a defect): in the e10 scenario the BNO055's magnetometer c
 the roll rotation (about t = 38.6 s) and the chip then applies its hard-iron offset, as the real chip does; the
 magnetometer output steps by ~15 uT and the measured yaw by ~18 deg, which shows up as one rate spike in every
 estimator. On hardware, calibrate the magnetometer (figure-of-eight) before the logged run; see
-docs/HARDWARE_DAY_wsw-rate-estimation.md (task 10.11).
+docs/HARDWARE_DAY_wsw-rate-estimation.md (task 10.11). Since satsim rateest-02 (706bd8a, cf33f01) the headline
+twin run uses `scenarios/e10_slow_fast_rotation_magcal.yaml`, where the chip boots calibrated, as an experimenter
+who calibrates first would: no step, `quality.mag_step.n = 0`, and the TWIN numbers no longer include the spike.

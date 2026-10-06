@@ -169,7 +169,7 @@ def fault_rehearsal(kinds=tuple(E10_FAULTS), seed: int = 101, q: float = 1.0) ->
 # ------------------------------------------------------------------ text outputs
 def sensitivity_markdown(res: dict[str, Any]) -> str:
     lines = ["# E10 twin sensitivity (TWIN)", "", f"**{res['sentence']}**", "",
-             f"Scenario e10_slow_fast_rotation, profiles {', '.join(res['profiles'])}, seeds "
+             f"Scenario e10_slow_fast_rotation_magcal, profiles {', '.join(res['profiles'])}, seeds "
              f"{', '.join(map(str, res['seeds']))}; Kalman q swept over {len(res['q_grid'])} values. q chosen by the "
              f"WORST case over all runs: **q = {res['q_worst_case']:.3g}** (median rule: {res['q_median']:.3g}; "
              f"tuned on nominal alone: {res['q_tuned_on_nominal']:.3g}).", "",
@@ -193,7 +193,7 @@ def faults_markdown(rows: list[dict[str, Any]]) -> str:
     from .quality import describe
 
     lines = ["# E10 fault rehearsal (TWIN)", "", f"**{RUN.SOURCE_SENTENCE['TWIN']}**", "",
-             "Scenario e10_slow_fast_rotation (seed 101), one satsim fault at a time (satsim docs/FAULTS_BY_EXPERIMENT.md "
+             "Scenario e10_slow_fast_rotation_magcal (seed 101), one satsim fault at a time (satsim docs/FAULTS_BY_EXPERIMENT.md "
              "row E10); Kalman q = 1 rad^2/s^3; RMSE of the body-rate vector against the truth sidecar over the "
              "slow and fast segments.", "",
              "| fault | when | crashed | detected by (quality flags) | RMSE clean -> fault (deg/s) | fast RMSE clean -> fault |",
