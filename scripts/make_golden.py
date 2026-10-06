@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.trace).parent.mkdir(parents=True, exist_ok=True)
         doc["record"] = str(args.trace)
         doc["record_topics"] = "imu"
-    log, truth = record_scenario(doc, name="e10_slow_fast_rotation")
+    log, truth = record_scenario(doc, name=scen.stem)
     segs = []
     t0 = 0.0
     for s in doc["motion"]["segments"]:
