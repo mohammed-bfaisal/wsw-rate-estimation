@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+# golden datasets are byte-exact (their sha256 values are in dataset.json): never convert line endings
+tests/data/golden_e10/** -text

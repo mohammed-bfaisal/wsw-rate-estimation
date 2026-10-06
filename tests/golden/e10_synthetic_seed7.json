@@ -1,0 +1,34 @@
+{
+ "_note": "Golden values of `rateest run --source synthetic --seed 7` (SIMULATED). Regenerate only for an intended change, and say why in the commit.",
+ "source": "SYNTHETIC",
+ "headline": "[SIMULATED] No q in 15 log-spaced values from 0.001 to 1e+04 gives lag under 30.2 ms and hover noise under 1.22 deg/s simultaneously: the setting that tracks the fast rotation best (q = 3.16) has 6.65 deg/s of hover noise, the one that is best on the slow rotation (q = 0.0316) lags 109.7 ms, and the backward difference has 48.96 deg/s of noise at 7.9 ms lag.",
+ "r_deg": [
+  0.06466919928890184,
+  0.06513561533212762,
+  0.5829144657134399
+ ],
+ "nis_consistent": {
+  "q": 0.1,
+  "mean_nis": 1.0728641509839436,
+  "noise_dps": 1.8377816736898795,
+  "lag_ms": 79.6571741445287
+ },
+ "best_slow": {
+  "q": 0.03162277660168379,
+  "rmse_dps": 2.9970953661155573,
+  "noise_dps": 1.2206122067408298,
+  "lag_ms": 109.66243430202019
+ },
+ "best_fast": {
+  "q": 3.1622776601683795,
+  "rmse_dps": 17.329685543851472,
+  "noise_dps": 6.648065344102218,
+  "lag_ms": 30.21564792724558
+ },
+ "backward_diff": {
+  "noise_dps": 48.95568824374303,
+  "lag_ms": 7.8549056487246895,
+  "rmse_slow_dps": 83.32426991757232,
+  "rmse_fast_dps": 83.67807017248983
+ }
+}

@@ -1,0 +1,541 @@
+[
+ {
+  "fault": "imu_drop",
+  "spec": {
+   "kind": "imu_drop",
+   "at": 26.5,
+   "duration": 3.0,
+   "params": {
+    "prob": 0.5
+   }
+  },
+  "crashed": false,
+  "n_samples": 3973,
+  "flags": {
+   "n": 3973,
+   "dt_median_s": 0.009999999999999787,
+   "gaps": [
+    [
+     26.57,
+     26.59
+    ],
+    [
+     26.6,
+     26.65
+    ],
+    [
+     26.67,
+     26.7
+    ],
+    [
+     26.7,
+     26.74
+    ],
+    [
+     26.75,
+     26.78
+    ],
+    [
+     26.78,
+     26.8
+    ],
+    [
+     26.8,
+     26.82
+    ],
+    [
+     26.83,
+     26.88
+    ],
+    [
+     26.88,
+     26.91
+    ],
+    [
+     26.92,
+     27.02
+    ],
+    [
+     27.02,
+     27.04
+    ],
+    [
+     27.07,
+     27.12
+    ],
+    [
+     27.14,
+     27.16
+    ],
+    [
+     27.16,
+     27.19
+    ],
+    [
+     27.2,
+     27.23
+    ],
+    [
+     27.25,
+     27.27
+    ],
+    [
+     27.28,
+     27.36
+    ],
+    [
+     27.37,
+     27.39
+    ],
+    [
+     27.4,
+     27.42
+    ],
+    [
+     27.42,
+     27.48
+    ],
+    [
+     27.48,
+     27.51
+    ],
+    [
+     27.54,
+     27.57
+    ],
+    [
+     27.57,
+     27.6
+    ],
+    [
+     27.61,
+     27.64
+    ],
+    [
+     27.64,
+     27.67
+    ],
+    [
+     27.71,
+     27.75
+    ],
+    [
+     27.76,
+     27.78
+    ],
+    [
+     27.78,
+     27.8
+    ],
+    [
+     27.83,
+     27.87
+    ],
+    [
+     27.89,
+     27.92
+    ],
+    [
+     27.92,
+     27.94
+    ],
+    [
+     27.94,
+     27.97
+    ],
+    [
+     27.97,
+     27.99
+    ],
+    [
+     27.99,
+     28.02
+    ],
+    [
+     28.02,
+     28.05
+    ],
+    [
+     28.09,
+     28.13
+    ],
+    [
+     28.18,
+     28.2
+    ],
+    [
+     28.23,
+     28.3
+    ],
+    [
+     28.3,
+     28.33
+    ],
+    [
+     28.33,
+     28.36
+    ],
+    [
+     28.36,
+     28.4
+    ],
+    [
+     28.42,
+     28.44
+    ],
+    [
+     28.44,
+     28.46
+    ],
+    [
+     28.46,
+     28.5
+    ],
+    [
+     28.5,
+     28.56
+    ],
+    [
+     28.56,
+     28.6
+    ],
+    [
+     28.61,
+     28.63
+    ],
+    [
+     28.63,
+     28.67
+    ],
+    [
+     28.67,
+     28.69
+    ],
+    [
+     28.71,
+     28.74
+    ],
+    [
+     28.74,
+     28.76
+    ],
+    [
+     28.76,
+     28.78
+    ],
+    [
+     28.79,
+     28.81
+    ],
+    [
+     28.82,
+     28.84
+    ],
+    [
+     28.84,
+     28.86
+    ],
+    [
+     28.86,
+     28.89
+    ],
+    [
+     28.89,
+     28.91
+    ],
+    [
+     28.92,
+     28.94
+    ],
+    [
+     28.94,
+     29.0
+    ],
+    [
+     29.0,
+     29.03
+    ],
+    [
+     29.04,
+     29.09
+    ],
+    [
+     29.09,
+     29.11
+    ],
+    [
+     29.11,
+     29.14
+    ],
+    [
+     29.17,
+     29.2
+    ],
+    [
+     29.2,
+     29.25
+    ],
+    [
+     29.25,
+     29.28
+    ],
+    [
+     29.29,
+     29.33
+    ],
+    [
+     29.35,
+     29.38
+    ],
+    [
+     29.39,
+     29.43
+    ],
+    [
+     29.43,
+     29.46
+    ],
+    [
+     29.46,
+     29.48
+    ],
+    [
+     29.49,
+     29.51
+    ]
+   ],
+   "gap_samples_missing": 162,
+   "reordered": 0,
+   "duplicates": 0,
+   "missing_rows": 0,
+   "accel_norm": {
+    "n": 0,
+    "runs": []
+   },
+   "mag_step": {
+    "n": 1,
+    "times": [
+     38.56
+    ]
+   },
+   "any": true
+  },
+  "rmse_clean": 15.54034028185712,
+  "rmse_fault": 15.594416047545236,
+  "rmse_fast_clean": 16.827047077045773,
+  "rmse_fast_fault": 18.76355661029461,
+  "finite_estimate": true
+ },
+ {
+  "fault": "imu_delay",
+  "spec": {
+   "kind": "imu_delay",
+   "at": 26.5,
+   "duration": 3.0,
+   "params": {
+    "samples": 5
+   }
+  },
+  "crashed": false,
+  "n_samples": 4131,
+  "flags": {
+   "n": 4131,
+   "dt_median_s": 0.009999999999999787,
+   "gaps": [
+    [
+     29.46,
+     29.51
+    ]
+   ],
+   "gap_samples_missing": 4,
+   "reordered": 0,
+   "duplicates": 0,
+   "missing_rows": 0,
+   "accel_norm": {
+    "n": 0,
+    "runs": []
+   },
+   "mag_step": {
+    "n": 1,
+    "times": [
+     38.56
+    ]
+   },
+   "any": true
+  },
+  "rmse_clean": 15.54034028185712,
+  "rmse_fault": 15.729842235761863,
+  "rmse_fast_clean": 16.827047077045773,
+  "rmse_fast_fault": 18.899474463725884,
+  "finite_estimate": true
+ },
+ {
+  "fault": "imu_reorder",
+  "spec": {
+   "kind": "imu_reorder",
+   "at": 26.5,
+   "duration": 3.0
+  },
+  "crashed": false,
+  "n_samples": 4134,
+  "flags": {
+   "n": 4134,
+   "dt_median_s": 0.009999999999999787,
+   "gaps": [
+    [
+     29.48,
+     29.5
+    ]
+   ],
+   "gap_samples_missing": 1,
+   "reordered": 149,
+   "duplicates": 0,
+   "missing_rows": 0,
+   "accel_norm": {
+    "n": 0,
+    "runs": []
+   },
+   "mag_step": {
+    "n": 1,
+    "times": [
+     38.56
+    ]
+   },
+   "any": true
+  },
+  "rmse_clean": 15.54034028185712,
+  "rmse_fault": 15.580485667917918,
+  "rmse_fast_clean": 16.827047077045773,
+  "rmse_fast_fault": 17.210106580932056,
+  "finite_estimate": true
+ },
+ {
+  "fault": "bus_nack",
+  "spec": {
+   "kind": "bus_nack",
+   "at": 26.5,
+   "duration": 1.0,
+   "params": {
+    "prob": 0.5
+   }
+  },
+  "crashed": false,
+  "n_samples": 4135,
+  "flags": {
+   "n": 4135,
+   "dt_median_s": 0.009999999999999787,
+   "gaps": [],
+   "gap_samples_missing": 0,
+   "reordered": 0,
+   "duplicates": 0,
+   "missing_rows": 45,
+   "accel_norm": {
+    "n": 0,
+    "runs": []
+   },
+   "mag_step": {
+    "n": 1,
+    "times": [
+     38.56
+    ]
+   },
+   "any": true
+  },
+  "rmse_clean": 15.54034028185712,
+  "rmse_fault": 15.576049028654875,
+  "rmse_fast_clean": 16.827047077045773,
+  "rmse_fast_fault": 17.314868826981243,
+  "finite_estimate": true
+ },
+ {
+  "fault": "imu_mag_disturbance",
+  "spec": {
+   "kind": "imu_mag_disturbance",
+   "at": 12.0,
+   "duration": 4.0,
+   "params": {
+    "ut": [
+     30.0,
+     -10.0,
+     15.0
+    ]
+   }
+  },
+  "crashed": false,
+  "n_samples": 4135,
+  "flags": {
+   "n": 4135,
+   "dt_median_s": 0.009999999999999787,
+   "gaps": [],
+   "gap_samples_missing": 0,
+   "reordered": 0,
+   "duplicates": 0,
+   "missing_rows": 0,
+   "accel_norm": {
+    "n": 0,
+    "runs": []
+   },
+   "mag_step": {
+    "n": 3,
+    "times": [
+     12.01,
+     16.01,
+     38.56
+    ]
+   },
+   "any": true
+  },
+  "rmse_clean": 15.54034028185712,
+  "rmse_fault": 50.72683113176632,
+  "rmse_fast_clean": 16.827047077045773,
+  "rmse_fast_fault": 17.91839347540865,
+  "finite_estimate": true
+ },
+ {
+  "fault": "imu_accel_spike",
+  "spec": {
+   "kind": "imu_accel_spike",
+   "at": 27.0,
+   "duration": 0.3,
+   "params": {
+    "accel_mps2": [
+     0,
+     0,
+     30
+    ]
+   }
+  },
+  "crashed": false,
+  "n_samples": 4135,
+  "flags": {
+   "n": 4135,
+   "dt_median_s": 0.009999999999999787,
+   "gaps": [],
+   "gap_samples_missing": 0,
+   "reordered": 0,
+   "duplicates": 0,
+   "missing_rows": 0,
+   "accel_norm": {
+    "n": 30,
+    "runs": [
+     [
+      27.01,
+      27.3
+     ]
+    ]
+   },
+   "mag_step": {
+    "n": 1,
+    "times": [
+     38.56
+    ]
+   },
+   "any": true
+  },
+  "rmse_clean": 15.54034028185712,
+  "rmse_fault": 15.542088933711815,
+  "rmse_fast_clean": 16.827047077045773,
+  "rmse_fast_fault": 16.8437341680921,
+  "finite_estimate": true
+ }
+]
