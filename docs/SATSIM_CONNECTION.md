@@ -10,7 +10,7 @@ hardware.**
 | T1 contract only | ports from `config/satsim_endpoints.json` (`python -m satsim endpoints --write config/satsim_endpoints.json`), never hard-coded (`satsim_loader.endpoint`, `site_with_endpoints`); devices through `satsim_client.kit.connect("imu")` + `config/site.yaml` (`driver: twin | replay | real`, one line; mode M4G); satsim import optional (lazy; satsim tests skip with `satsim not installed`) | `tests/integration/test_twin_connection.py::test_endpoints_come_from_the_file`; HAL replay driver read 50 samples from `reports/e10_trace.satsim` with only `driver="replay"` changed |
 | T2 inject the clock | the estimator, baselines, angles, quality flags and metrics work on logged timestamps and never import `time`/`datetime`; recording uses the HAL/twin clock (event clock in process) | `tests/unit/test_twin_rules.py::test_algorithm_is_clock_free` |
 | T3 provenance on every number | `source` TWIN / REPLAY / REAL / SYNTHETIC on every dataset, `summary.json`, `report.md`, table and figure title; TWIN carries satsim commit, scenario, seed, profile and chip mode; a TWIN file read back is REPLAY; one source per report | `tests/unit/test_twin_rules.py::test_report_names_the_source_of_the_dataset`, `tests/integration/test_twin_connection.py::test_twin_run_is_tagged_twin` |
-| T4 conformance first | `python -m satsim conformance imu --driver twin --inproc --site config/site.yaml`: protocol, units, statistics, timing, physics 100; faults 50 in M4G because the HAL flags the constant-zero gyro of M4G as stuck (NDOF: 100 everywhere). Basis: register map oracle-verified (satsim SCORECARD), noise datasheet-level, not calibrated on a real trace | `docs/evidence/conformance_bno055_twin_m4g.md`, `..._ndof.md`; request rateest-03 |
+| T4 conformance first | `python -m satsim conformance imu --driver twin --inproc --site config/site.yaml`: protocol, units, statistics, timing, physics 100; faults 50 in M4G because the HAL flags the constant-zero gyro of M4G as stuck (NDOF: 100 everywhere); after satsim DEFECT-FIX 7818249 (rateest-03) M4G scores faults 100 too. Basis: register map oracle-verified (satsim SCORECARD), noise datasheet-level, not calibrated on a real trace | `docs/evidence/conformance_bno055_twin_m4g.md`, `..._ndof.md`; request rateest-03 |
 | T5 twin sensitivity | `rateest twin sweep`: 4 profiles x 3 seeds; q chosen by the WORST case; profile-mismatch result; one-knob x4 | `docs/evidence/twin/twin_sensitivity.md`, `twin_one_knob.md`; reduced sweep test |
 | T6 hardware day | `docs/HARDWARE_DAY_wsw-rate-estimation.md`; `scripts/twin_vs_real.py` prints `quantity | twin | real | ratio | verdict` with NOT MEASURED | `test_twin_vs_real_table` |
 | T7 replay without satsim | golden set `tests/data/golden_e10/` (489 KiB, 100 Hz, 4135 samples, recorded from the twin by `scripts/make_golden.py`, sha256 in dataset.json, truth sidecar reduced to t, wx, wy, wz); `rateest run --source csv:tests/data/golden_e10/log.csv` runs offline and is tagged REPLAY | `test_golden_dataset_integrity_and_size`, `test_golden_replay_offline` |
@@ -24,24 +24,27 @@ test_seam_probe_passes_on_leo_and_tabletop_twins` and `test_satsim_all_repos_row
 
 ## Twin sensitivity (T5), from docs/evidence/twin/
 
-- The overall RMSE (slow plus fast segments) is minimised by a small q on every profile; the q that minimises the
-  WORST case over 12 runs is 0.01 rad^2/s^3 (median rule and nominal-only tuning: 0.0316). Tuning on nominal and
-  evaluating on worst changes the median RMSE by -2.1 %: the choice of q is robust to the profile, because the
-  overall RMSE is dominated by the 18 s slow rotation. The trade-off itself (fast tracking needs a large q, a clean
-  signal a small q) holds on every profile.
-- What the result depends on (one knob x4, q = 1): magnetometer noise +23 % RMSE (yaw angle noise sets R and the
-  rate noise); accelerometer noise +4 %; magnetometer hard iron -25 % (not monotonic: it moves the moment the
-  chip's calibration applies its offset, see rateest-02). Gyro noise and gyro bias change NOTHING (0.0 %), as they
-  must: the estimator never sees the gyro and the reference is the truth sidecar.
-- Angle noise scales with the profile as expected: yaw 0.27 / 0.53 / 0.99 / 2.74 deg (quiet / nominal / harsh /
-  worst), backward-difference hover noise 11 / 22 / 41 / 106 deg/s.
+Regenerated 2026-10-06 on scenarios/e10_slow_fast_rotation_magcal.yaml (chip boots calibrated, rateest-02): no
+mid-run magnetometer step, so these numbers no longer include the calibration spike.
+
+- The overall RMSE (slow plus fast segments) is minimised by a small q on every profile; the worst-case rule, the
+  median rule and nominal-only tuning all pick q = 0.0316 rad^2/s^3 over 12 runs (before rateest-02 the spike
+  pulled the worst-case rule to 0.01). Tuning on nominal and evaluating on worst changes the RMSE by +0.0 %: the
+  choice of q is robust to the profile, because the overall RMSE is dominated by the 18 s slow rotation. The
+  trade-off itself (fast tracking needs a large q, a clean signal a small q) holds on every profile.
+- What the result depends on (one knob x4, q = 1): magnetometer noise +53 % RMSE (yaw angle noise sets R and the
+  rate noise); accelerometer noise +9 %; magnetometer hard iron -0.2 % (calibrated chip: the offset is removed;
+  before rateest-02 this read -25 % because the knob moved the calibration step). Gyro noise and gyro bias change
+  NOTHING (0.0 %), as they must: the estimator never sees the gyro and the reference is the truth sidecar.
+- Angle noise scales with the profile as expected: yaw 0.27 / 0.53 / 0.99 / 1.99 deg (quiet / nominal / harsh /
+  worst), backward-difference hover noise 11 / 22 / 41 / 78 deg/s.
 
 ## Fault rehearsal (T8)
 
 All six faults ran without a crash and with a finite estimate. Each is detected: `imu_drop` (72 timestamp gaps),
 `imu_delay` (one 4-sample gap at onset), `imu_reorder` (149 reordered timestamps, sorted before filtering),
 `bus_nack` (45 NaN rows, bridged by the filter's prediction), `imu_mag_disturbance` (magnetometer steps at 12.01 s
-and 16.01 s; the yaw is wrong while it lasts and the RMSE rises from 15.5 to 50.7 deg/s, which is reported, not
+and 16.01 s; the yaw is wrong while it lasts and the RMSE rises from 11.75 to 49.74 deg/s (magcal scenario; 15.5 to 50.7 before rateest-02), which is reported, not
 hidden), `imu_accel_spike` (30 samples with the accelerometer norm off; excluded from scoring by the translation
 rule; RMSE unchanged). Limitation: our recorder reads the register block when the twin publishes a sample, so an
 `imu_delay` shows as a gap and stale-by-design registers are not distinguishable from fresh ones; on hardware the
@@ -62,4 +65,7 @@ behaviour, which are not measured on a real part. The existence of the trade-off
 
 - rateest-01 SATISFIED (e10 scenario with truth sidecar exists; no shim).
 - rateest-02 OPEN: mid-run magnetometer calibration step; shim = detection and reporting, numbers include it.
+  DONE (satsim 706bd8a, cf33f01): the twin runs now use e10_slow_fast_rotation_magcal (chip boots calibrated);
+  mag_step n = 0; run_twin and twin/ evidence regenerated. The detector stays as a plain quality check.
 - rateest-03 OPEN: HAL stuck-gyro flag in M4G (conformance faults 50); no effect on E10 numbers.
+  DONE (satsim DEFECT-FIX 7818249): M4G conformance re-run 2026-10-06 scores faults 100, overall PASS.

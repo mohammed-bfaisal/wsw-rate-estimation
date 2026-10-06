@@ -313,17 +313,15 @@
     "runs": []
    },
    "mag_step": {
-    "n": 1,
-    "times": [
-     38.56
-    ]
+    "n": 0,
+    "times": []
    },
    "any": true
   },
-  "rmse_clean": 15.54034028185712,
-  "rmse_fault": 15.594416047545236,
-  "rmse_fast_clean": 16.827047077045773,
-  "rmse_fast_fault": 18.76355661029461,
+  "rmse_clean": 11.74911441466109,
+  "rmse_fault": 11.634780181993865,
+  "rmse_fast_clean": 16.631746560755655,
+  "rmse_fast_fault": 18.61345037388486,
   "finite_estimate": true
  },
  {
@@ -356,17 +354,15 @@
     "runs": []
    },
    "mag_step": {
-    "n": 1,
-    "times": [
-     38.56
-    ]
+    "n": 0,
+    "times": []
    },
    "any": true
   },
-  "rmse_clean": 15.54034028185712,
-  "rmse_fault": 15.729842235761863,
-  "rmse_fast_clean": 16.827047077045773,
-  "rmse_fast_fault": 18.899474463725884,
+  "rmse_clean": 11.74911441466109,
+  "rmse_fault": 11.97957948251066,
+  "rmse_fast_clean": 16.631746560755655,
+  "rmse_fast_fault": 18.633755062828772,
   "finite_estimate": true
  },
  {
@@ -396,17 +392,15 @@
     "runs": []
    },
    "mag_step": {
-    "n": 1,
-    "times": [
-     38.56
-    ]
+    "n": 0,
+    "times": []
    },
    "any": true
   },
-  "rmse_clean": 15.54034028185712,
-  "rmse_fault": 15.580485667917918,
-  "rmse_fast_clean": 16.827047077045773,
-  "rmse_fast_fault": 17.210106580932056,
+  "rmse_clean": 11.74911441466109,
+  "rmse_fault": 11.795840070911167,
+  "rmse_fast_clean": 16.631746560755655,
+  "rmse_fast_fault": 16.981184795966037,
   "finite_estimate": true
  },
  {
@@ -434,17 +428,15 @@
     "runs": []
    },
    "mag_step": {
-    "n": 1,
-    "times": [
-     38.56
-    ]
+    "n": 0,
+    "times": []
    },
    "any": true
   },
-  "rmse_clean": 15.54034028185712,
-  "rmse_fault": 15.576049028654875,
-  "rmse_fast_clean": 16.827047077045773,
-  "rmse_fast_fault": 17.314868826981243,
+  "rmse_clean": 11.74911441466109,
+  "rmse_fault": 11.750348434499546,
+  "rmse_fast_clean": 16.631746560755655,
+  "rmse_fast_fault": 17.161357653099795,
   "finite_estimate": true
  },
  {
@@ -476,19 +468,18 @@
     "runs": []
    },
    "mag_step": {
-    "n": 3,
+    "n": 2,
     "times": [
      12.01,
-     16.01,
-     38.56
+     16.01
     ]
    },
    "any": true
   },
-  "rmse_clean": 15.54034028185712,
-  "rmse_fault": 50.72683113176632,
-  "rmse_fast_clean": 16.827047077045773,
-  "rmse_fast_fault": 17.91839347540865,
+  "rmse_clean": 11.74911441466109,
+  "rmse_fault": 49.73600411705807,
+  "rmse_fast_clean": 16.631746560755655,
+  "rmse_fast_fault": 18.117453851615736,
   "finite_estimate": true
  },
  {
@@ -525,17 +516,15 @@
     ]
    },
    "mag_step": {
-    "n": 1,
-    "times": [
-     38.56
-    ]
+    "n": 0,
+    "times": []
    },
    "any": true
   },
-  "rmse_clean": 15.54034028185712,
-  "rmse_fault": 15.542088933711815,
-  "rmse_fast_clean": 16.827047077045773,
-  "rmse_fast_fault": 16.8437341680921,
+  "rmse_clean": 11.74911441466109,
+  "rmse_fault": 11.751505213885618,
+  "rmse_fast_clean": 16.631746560755655,
+  "rmse_fast_fault": 16.649198443749942,
   "finite_estimate": true
  }
 ]

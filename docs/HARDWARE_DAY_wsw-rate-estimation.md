@@ -32,7 +32,7 @@ order of work when a real BNO055 on a Pi is available. Commands are run from the
 
 | # | what | why it matters for E10 | what to do |
 |---|---|---|---|
-| 1 | magnetometer noise and local disturbances (desk steel, motors, cables) | the yaw angle noise sets R and the noise of every gyro-less rate (one-knob sweep: mag noise x4 -> RMSE +23 %) | calibrate (step 3), keep 0.5 m from steel; check `quality.mag_step`; compare yaw angle noise in step 6 |
+| 1 | magnetometer noise and local disturbances (desk steel, motors, cables) | the yaw angle noise sets R and the noise of every gyro-less rate (one-knob sweep: mag noise x4 -> RMSE +53 % on the calibrated-boot scenario, +23 % before rateest-02) | calibrate (step 3), keep 0.5 m from steel; check `quality.mag_step`; compare yaw angle noise in step 6 |
 | 2 | translation during the "in-place" rotation | the accelerometer tilt then includes horizontal acceleration | rotate about the sensor; the translation rule excludes `| |a| - g | > 0.6 m/s^2`; check the translating count in the report |
 | 3 | timing: real I2C sampling jitter and dropped reads | dt enters A and Q; gaps are bridged by prediction | the filter uses the timestamps; the report lists gaps and dt spread |
 | 4 | the chip's own M4G fusion (if `--angles quaternion` is used) | its internal filtering adds lag that the twin models only approximately | use the default accel/mag angles for the headline; compare both on the real log |

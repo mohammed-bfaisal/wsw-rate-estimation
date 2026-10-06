@@ -56,7 +56,7 @@ def test_golden_replay_offline(golden_run):
     assert rr.tradeoff.headline.startswith("[REPLAY] No q in 15")
     s = RUN.summary(rr)
     assert s["best_fast"]["q"] > s["best_slow"]["q"] and s["best_fast"]["lag_ms"] < s["best_slow"]["lag_ms"]
-    assert s["quality"]["mag_step"]["n"] >= 1                               # the chip's own calibration step
+    assert s["quality"]["mag_step"]["n"] >= 1   # golden = pre-rateest-02 recording (uncalibrated boot): the chip's own calibration step
 
 
 def test_twin_vs_real_table(tmp_path, golden_run):
@@ -117,7 +117,7 @@ def test_twin_run_is_tagged_twin():
     need_satsim()
     ds = RUN.load_satsim(duration_s=31.0)
     assert ds.source == "TWIN" and ds.provenance["chip_mode"] == "M4G"
-    assert ds.provenance["satsim_commit"] and ds.provenance["scenario"] == "e10_slow_fast_rotation"
+    assert ds.provenance["satsim_commit"] and ds.provenance["scenario"] == "e10_slow_fast_rotation_magcal"  # rateest-02
     rr = RUN.analyse(ds, q_grid=Q12)
     rep = RUN.report_markdown(rr)
     assert "**Source: TWIN.** This result is from the digital twin; it has not been measured on hardware." in rep

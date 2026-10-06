@@ -1,27 +1,27 @@
 # Experiment 10: angular rate without a gyro (TWIN)
 
 **Source: TWIN.** This result is from the digital twin; it has not been measured on hardware.
-Provenance: scenario=e10_slow_fast_rotation, seed=101, profile=nominal, satsim_commit=33b1c46ae9c0d620087e1812ad7849d4a0ca5567, chip_mode=M4G.
+Provenance: scenario=e10_slow_fast_rotation_magcal, seed=101, profile=nominal, satsim_commit=efa026840d4685bdfb8d0516fd6452d2ce79a1f2, chip_mode=M4G.
 
 ## Method
-Roll and pitch come from the accelerometer, yaw from the tilt-compensated magnetometer; the angles are unwrapped and fed, one axis at a time, to a constant-velocity Kalman filter x = [theta, omega], A = [[1, dt], [0, 1]], H = [1, 0], dt from the timestamps, process noise Q = q [[dt^3/3, dt^2/2], [dt^2/2, dt]] (white angular acceleration, PSD q in rad^2/s^3). R is the variance of the angle on the first hover (per axis, deg: 0.061, 0.061, 0.578). The estimator never sees the gyro; the reference (satsim truth sidecar body rate (satsim-truth-v1)) is used only to score. Euler rates are mapped to body rates with the measured angles.
+Roll and pitch come from the accelerometer, yaw from the tilt-compensated magnetometer; the angles are unwrapped and fed, one axis at a time, to a constant-velocity Kalman filter x = [theta, omega], A = [[1, dt], [0, 1]], H = [1, 0], dt from the timestamps, process noise Q = q [[dt^3/3, dt^2/2], [dt^2/2, dt]] (white angular acceleration, PSD q in rad^2/s^3). R is the variance of the angle on the first hover (per axis, deg: 0.061, 0.061, 0.584). The estimator never sees the gyro; the reference (satsim truth sidecar body rate (satsim-truth-v1)) is used only to score. Euler rates are mapped to body rates with the measured angles.
 Data: 4135 samples, median dt 10.0 ms (max 10.0 ms), 0 missing rows, 0 dropped for bad timestamps; labels hover 1335, slow 2400, fast 400, translating (excluded) 0.
-Data quality: 1 magnetometer steps > 8 uT (at 38.56 s).
+Data quality: no data-quality flags (no gaps, no reordering, no NaN rows, no accelerometer spikes, no magnetometer steps).
 
 ## Result: the lag-versus-noise trade-off
-**[TWIN] No q in 15 log-spaced values from 0.001 to 1e+04 gives lag under 94.1 ms and hover noise under 0.51 deg/s simultaneously: the setting that tracks the fast rotation best (q = 0.1) has 3.09 deg/s of hover noise, the one that is best on the slow rotation (q = 0.001) lags 255.8 ms, and the backward difference has 22.87 deg/s of noise at 34.8 ms lag.**
+**[TWIN] No q in 15 log-spaced values from 0.001 to 1e+04 gives lag under 94.8 ms and hover noise under 0.51 deg/s simultaneously: the setting that tracks the fast rotation best (q = 0.1) has 3.10 deg/s of hover noise, the one that is best on the slow rotation (q = 0.001) lags 258.0 ms, and the backward difference has 23.15 deg/s of noise at 34.8 ms lag.**
 
-q was swept over 15 log-spaced values with R fixed. The NIS-consistent tuning (mean normalised innovation squared closest to 1) is q = 1 (mean NIS 0.99, inside its 95 % band).
+q was swept over 15 log-spaced values with R fixed. The NIS-consistent tuning (mean normalised innovation squared closest to 1) is q = 0.316 (mean NIS 0.99, inside its 95 % band).
 
 | estimator | q | hover noise (deg/s) | lag (ms) | RMSE slow (deg/s) | RMSE fast (deg/s) |
 |---|---|---|---|---|---|
-| backward_diff |  | 22.874 | 34.8 | 75.43 | 181.89 |
-| centred_diff |  | 15.716 | 28.2 | 49.62 | 112.65 |
-| sg_causal |  | 25.951 | 39.5 | 62.44 | 63.51 |
-| sg_libsprite |  | 5.663 | 62.1 | 16.58 | 15.09 |
-| kf (NIS-consistent) | 1 | 6.279 | 52.9 | 17.40 | 16.83 |
-| kf (best slow) | 0.001 | 0.510 | 255.8 | 5.43 | 19.99 |
-| kf (best fast) | 0.1 | 3.088 | 94.1 | 11.32 | 13.62 |
+| backward_diff |  | 23.150 | 34.8 | 65.84 | 181.82 |
+| centred_diff |  | 15.900 | 28.2 | 41.68 | 112.62 |
+| sg_causal |  | 26.211 | 39.4 | 45.40 | 63.50 |
+| sg_libsprite |  | 5.734 | 62.2 | 9.77 | 14.95 |
+| kf (NIS-consistent) | 0.316 | 4.547 | 69.2 | 7.67 | 13.89 |
+| kf (best slow) | 0.001 | 0.506 | 258.0 | 2.42 | 19.86 |
+| kf (best fast) | 0.1 | 3.102 | 94.8 | 5.33 | 13.45 |
 
 ![lag vs noise](tradeoff.png)
 
