@@ -268,7 +268,7 @@ def plot_timeseries(rr: RunResult, path) -> None:
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=6.5, loc="upper right", ncol=2)
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path, dpi=300)
     plt.close(fig)
 
 

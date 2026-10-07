@@ -27,7 +27,7 @@ def save(fig, path: str | Path, label: str | None = None) -> Path:
     if label:
         fig.text(0.005, 0.005, label, fontsize=7, color="0.35", ha="left", va="bottom")
     fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(p, dpi=110)
+    fig.savefig(p, dpi=300)
     _plt().close(fig)
     return p
 

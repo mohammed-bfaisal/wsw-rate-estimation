@@ -81,7 +81,7 @@ def plot_context(rows: list[dict[str, Any]], path) -> None:
     ax.minorticks_off()
     ax.legend(fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path, dpi=300)
     plt.close(fig)
 
 
